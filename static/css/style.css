@@ -1,0 +1,397 @@
+/* --- 整体布局 (与之前类似) --- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #101522 0%, #1a2a3a 100%);
+    color: #eaf6ff;
+    /* 防止在小屏幕上出现水平滚动条 */
+    overflow: auto;
+}
+
+.header-bar {
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    height: 100px;
+    background: rgba(10, 20, 40, 0.95);
+    box-shadow: 0 4px 24px 0 #00f0ff33, 0 1.5px 0 #3a8dff;
+    border-bottom: 2px solid #00f0ff;
+    margin-bottom: 8px;
+}
+.site-logo {
+    width: 80px;
+    height: 80px;
+    margin-right: 10px;
+    filter: drop-shadow(0 0 8px #00f0ff88);
+    background: transparent;
+}
+.site-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    line-height: 1.08;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    min-width: 0;
+}
+.site-title-cn {
+    font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    background: linear-gradient(90deg, #3a8dff 10%, #00f0ff 90%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 12px #00f0ff22;
+    margin-bottom: 0.02em;
+    width: 100%;
+    display: block;
+    text-align: center;
+}
+.site-title-en {
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.82rem;
+    color: #b2eaff;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    margin-top: -8px;  /* 负值让两行更紧凑 */
+    text-shadow: 0 1px 6px #00f0ff11;
+    width: 100%;
+    display: block;
+    text-align: center;
+}
+
+.main-container {
+    display: flex;
+    min-height: 600px;
+    max-height: calc(100vh - 120px); /* 减少头部预留空间，给内容更多高度 */
+    box-shadow: 0 0 32px #00f0ff22;
+    border-radius: 12px;
+    margin: 0 8px 8px 8px;
+    background: rgba(20, 30, 50, 0.98);
+    overflow: auto;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.left-panel {
+    min-width: 200px;
+    max-width: 320px;
+    width: 24vw;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border-right: 1.5px solid #223355;
+    gap: 10px;
+    padding: 10px 0 10px 10px;
+    /* 不设置 border-radius，圆角交给 .panel 控制 */
+}
+
+.right-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px 10px 0;
+    gap: 10px;
+    min-width: 0;
+    height: auto;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.panel {
+    background: rgba(18, 28, 48, 0.98);
+    border: 1.5px solid #3a8dff;
+    border-radius: 14px;
+    box-shadow: 0 0 16px #00f0ff33;
+    padding: 10px;
+    margin: 0;
+    transition: box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    box-sizing: border-box;
+    overflow: auto;
+}
+
+/* 让左上角 panel 视觉圆角无缺陷 */
+.left-panel .panel:first-child {
+    border-top-left-radius: 14px;
+}
+.left-panel .panel:last-child {
+    border-bottom-left-radius: 14px;
+}
+.right-panel .panel:first-child {
+    border-top-right-radius: 14px;
+}
+.right-panel .panel:last-child {
+    border-bottom-right-radius: 14px;
+}
+
+.panel h2 {
+    color: #00f0ff;
+    border-bottom: 1px solid #3a8dff;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+}
+
+/* --- A区域 & B区域 (与之前相同) --- */
+#panel-a {
+    border-bottom: 1px solid #dcdfe6;
+}
+#upload-form button {
+    background: linear-gradient(90deg, #3a8dff 0%, #00f0ff 100%);
+    color: #101522;
+    font-weight: bold;
+    box-shadow: 0 0 8px #00f0ff99;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+#upload-form button:hover {
+    background: linear-gradient(90deg, #00f0ff 0%, #3a8dff 100%);
+    box-shadow: 0 0 16px #00f0ffcc;
+}
+#file-input { width: 100%; }
+.status-message { font-size: 12px; margin-top: 10px; }
+.status-message.error { color: #f56c6c; }
+.status-message.success { color: #67c23a; }
+
+#panel-b { flex-grow: 1; overflow-y: auto; }
+#file-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+#file-list li {
+    background: rgba(30, 40, 60, 0.7);
+    color: #eaf6ff;
+    border: 1px solid #3a8dff44;
+    margin-bottom: 6px;
+    transition: background 0.2s, color 0.2s;
+}
+#file-list li:hover {
+    background: #00f0ff22;
+    color: #00f0ff;
+}
+#file-list li.active {
+    background: #00f0ff44;
+    color: #101522;
+    font-weight: bold;
+}
+
+
+/* --- 【核心修改】C, D, E 区域的布局 --- */
+
+/* C 区域: 占 20% 高度 */
+#panel-c {
+    flex: 2; /* 比例为 2 */
+    min-height: 0; /* flex 布局下防止内容溢出的重要技巧 */
+}
+
+/* D 区域: 占 20% 高度 */
+#panel-d {
+    flex: 2; /* 比例为 2 */
+    min-height: 0;
+}
+
+/* E 区域: 占 60% 高度 */
+#panel-e {
+    flex: none;
+    height: auto;      /* ← 这里 */
+    min-height: unset;
+    max-height: unset;
+}
+
+/* --- 内容展示框样式 --- */
+.content-box {
+    flex-grow: 1; /* 撑满 panel 的剩余空间 */
+    overflow: auto; /* 内容溢出时显示滚动条 */
+    background: rgba(24, 34, 54, 0.98);
+    border: 1.5px solid #00f0ff;
+    border-radius: 8px;
+    color: #eaf6ff;
+    box-shadow: 0 0 8px #00f0ff33;
+    padding: 6px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 12px;
+    white-space: pre-wrap; /* 自动换行 */
+    word-wrap: break-word;
+    min-height: 200px; /* 增加最小高度 */
+}
+
+/* C和D区域的内容框设置合适的最小高度 */
+#panel-c .content-box,
+#panel-d .content-box {
+    min-height: 120px; /* 高分辨率下设置较大的内容框高度，能显示更多内容 */
+}
+
+/* 低分辨率下专门调整C和D的内容框高度 */
+@media (max-height: 800px) {
+    #panel-c .content-box,
+    #panel-d .content-box {
+        min-height: 130px; /* 低分辨率下也保持较大的内容框高度 */
+    }
+    
+    #panel-c,
+    #panel-d {
+        min-height: 250px !important; /* 低分辨率下外框高度比内容框高很多，避免滚动条 */
+    }
+}
+
+.iframe-container {
+    padding: 0; /* iframe 不需要内边距 */
+    overflow: hidden; /* iframe 容器不需要滚动条，iframe自己会滚 */
+}
+
+#mindmap-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* 自定义文件上传按钮 */
+.file-upload-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(24,34,54,0.98);
+    border: 1.5px solid #00f0ff;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 8px #00f0ff33;
+    cursor: pointer;
+    width: auto;
+    max-width: 100%;
+    box-sizing: border-box;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+.file-upload-label:hover {
+    border: 1.5px solid #3a8dff;
+    box-shadow: 0 0 16px #00f0ff77;
+}
+.file-upload-label input[type="file"] {
+    display: none;
+}
+#file-name {
+    flex: 1;
+    color: #00f0ff;
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#custom-upload-btn {
+    background: linear-gradient(90deg, #3a8dff 0%, #00f0ff 100%);
+    color: #101522;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    padding: 7px 18px;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 0 8px #00f0ff99;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+#custom-upload-btn:hover {
+    background: linear-gradient(90deg, #00f0ff 0%, #3a8dff 100%);
+    box-shadow: 0 0 16px #00f0ffcc;
+}
+
+#upload-form button[type="submit"] {
+    margin-top: 0;
+    width: 100%;
+}
+
+#panel-a, #panel-b {
+    flex: 1;
+    min-height: 0;
+}
+
+#panel-c, #panel-d, #panel-e {
+    flex: 1;
+    min-height: 0;
+}
+
+#panel-e .content-box, #panel-e .iframe-container {
+    background: #183a5a !important;
+    border: 1.5px solid #3a8dff;
+    border-radius: 8px;
+    color: #eaf6ff;
+    box-shadow: 0 0 8px #00f0ff22;
+    min-height: 400px;
+    margin-top: 18px;
+}
+#panel-e .content-box pre, #panel-e .iframe-container pre {
+    background: transparent;
+    color: #eaf6ff;
+}
+
+/* === Override: 保持 C、D 高度比例，提升 E 区高度 === */
+#panel-c,
+#panel-d {
+    flex: 2 !important; /* 恢复各占 20% 高度 */
+}
+
+#panel-e {
+    flex: none !important;         /* 不参与自动平均 */
+    min-height: 480px;             /* 比内部最小高度 400px + 边距略高，避免滚动条 */
+    overflow: hidden;              /* 彻底去掉 E 区滚动条 */
+}
+
+/* === Fine-tune 高度比例：C=2, D=2, E=2 === */
+#panel-c,
+#panel-d {
+    flex: 2 !important;  /* C、D 增加高度分配 */
+    min-height: 220px;   /* 高分辨率下也设置足够大的外框最小高度 */
+}
+#panel-e {
+    flex: 2 !important;  /* E 稍高，约占整体 50% */
+}
+
+/* === Override: 移除 E 内部最小高度，防止撑开 === */
+#panel-e .content-box,
+#panel-e .iframe-container {
+    min-height: 0 !important;
+}
+
+@media (max-width: 900px) {
+    .main-container {
+        flex-direction: column;
+        min-height: 400px;
+        max-height: none;
+        height: auto;
+    }
+    .left-panel {
+        min-width: 0;
+        max-width: none;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1.5px solid #223355;
+        padding: 10px;
+    }
+    .right-panel {
+        padding: 10px;
+        width: 100%;
+    }
+    .site-logo {
+        width: 48px;
+        height: 48px;
+    }
+    .site-title-cn {
+        font-size: 1.1rem;
+    }
+    .site-title-en {
+        font-size: 0.7rem;
+    }
+}

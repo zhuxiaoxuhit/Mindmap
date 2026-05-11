@@ -1,0 +1,1 @@
+无法连接到LLM服务: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /api/chat (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x79c32ae50110>: Failed to establish a new connection: [Errno 111] Connection refused'))

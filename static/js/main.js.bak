@@ -1,0 +1,123 @@
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadForm = document.getElementById('upload-form');
+    const fileList = document.getElementById('file-list');
+    const uploadStatus = document.getElementById('upload-status');
+    
+    const textContent = document.getElementById('text-content');
+    const mdContent = document.getElementById('md-content');
+    const mindmapFrame = document.getElementById('mindmap-frame');
+
+    // --- 清理和更新UI的辅助函数 ---
+    function clearStatus() {
+        uploadStatus.textContent = '';
+        uploadStatus.className = 'status-message';
+    }
+
+    function setStatus(message, isError = false) {
+        uploadStatus.textContent = message;
+        uploadStatus.className = isError ? 'status-message error' : 'status-message success';
+    }
+
+    function clearPanels() {
+        textContent.textContent = '';
+        mdContent.textContent = '';
+        mindmapFrame.src = 'about:blank';
+    }
+
+    // --- 事件处理 ---
+
+    // 1. 处理文件上传
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearPanels();
+        setStatus('正在上传并提取文本...');
+
+        const formData = new FormData(uploadForm);
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || '上传失败');
+            }
+
+            // 更新C区
+            textContent.textContent = result.text_content;
+            setStatus('文本提取成功，正在请求LLM总结...');
+            
+            // 开始流式接收总结
+            startStreaming(result.uid);
+
+        } catch (error) {
+            setStatus(error.message, true);
+        }
+    });
+
+    // 2. 处理流式接收
+    function startStreaming(uid) {
+        mdContent.textContent = ''; // 清空D区
+        const eventSource = new EventSource(`/stream/${uid}`);
+
+        eventSource.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+
+            if (data.event === 'end') {
+                setStatus('总结完成，正在生成思维导图...');
+                eventSource.close();
+                // 延迟一小会儿，让后端有时间生成文件
+                setTimeout(() => {
+                    fetchAndDisplayFileData(uid);
+                    setStatus('处理完成！', false);
+                    // 刷新文件列表
+                    location.reload(); 
+                }, 1000);
+
+            } else if (data.event === 'error') {
+                setStatus(`处理出错: ${data.message}`, true);
+                eventSource.close();
+            } else {
+                mdContent.textContent += data.content;
+                mdContent.scrollTop = mdContent.scrollHeight; // 自动滚动到底部
+            }
+        };
+
+        eventSource.onerror = function() {
+            setStatus('与服务器的连接断开', true);
+            eventSource.close();
+        };
+    }
+
+    // 3. 处理点击文件列表
+    fileList.addEventListener('click', (e) => {
+        if (e.target.tagName === 'LI') {
+            const uid = e.target.dataset.uid;
+            
+            // 设置激活状态
+            document.querySelectorAll('#file-list li').forEach(li => li.classList.remove('active'));
+            e.target.classList.add('active');
+
+            clearStatus();
+            clearPanels();
+            fetchAndDisplayFileData(uid);
+        }
+    });
+
+    // 4. 获取并展示已处理文件的所有数据
+    async function fetchAndDisplayFileData(uid) {
+        try {
+            const response = await fetch(`/get_file_data/${uid}`);
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || '获取文件数据失败');
+            }
+            textContent.textContent = data.text_content;
+            mdContent.textContent = data.md_content;
+            mindmapFrame.src = data.html_path;
+        } catch (error) {
+            setStatus(error.message, true);
+        }
+    }
+});

@@ -1,0 +1,113 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+    background-color: #f0f2f5;
+    color: #333;
+}
+
+.main-container {
+    display: flex;
+    height: 100vh;
+}
+
+.left-panel {
+    width: 300px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    border-right: 1px solid #dcdfe6;
+}
+
+.right-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+}
+
+.panel {
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 16px;
+    color: #606266;
+    border-bottom: 1px solid #e4e7ed;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+/* A区域 */
+#panel-a {
+    border-bottom: 1px solid #dcdfe6;
+}
+#upload-form button {
+    width: 100%;
+    padding: 10px;
+    background-color: #409eff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 14px;
+}
+#upload-form button:hover { background-color: #66b1ff; }
+#file-input { width: 100%; }
+.status-message { font-size: 12px; margin-top: 10px; }
+.status-message.error { color: #f56c6c; }
+.status-message.success { color: #67c23a; }
+
+/* B区域 */
+#panel-b { flex-grow: 1; overflow-y: auto; }
+#file-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+#file-list li {
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#file-list li:hover { background-color: #ecf5ff; }
+#file-list li.active { background-color: #d9ecff; font-weight: bold; }
+
+/* C, D, E 区域 */
+.right-panel .panel {
+    background-color: #fff;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+}
+#panel-c { flex: 1; }
+#panel-d { flex: 1; }
+#panel-e { flex: 2; }
+
+.content-box {
+    flex-grow: 1;
+    overflow: auto;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+.iframe-container { padding: 0; }
+#mindmap-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+}

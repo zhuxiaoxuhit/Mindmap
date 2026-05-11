@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+    <style>body { background: #fff !important; }</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/index.js"></script><script>((r) => {
+          setTimeout(r);
+        })(() => {
+  const { markmap, mm } = window;
+  const toolbar = new markmap.Toolbar();
+  toolbar.attach(mm);
+  const el = toolbar.render();
+  el.setAttribute("style", "position:absolute;bottom:20px;right:20px");
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"","children":[{"content":"&#x4e00;&#x3001;&#x4eba;&#x7269;&#x547d;&#x8fd0;&#x7684;&#x60b2;&#x5267;&#x6027;","children":[],"payload":{"tag":"h3","lines":"4,5"}},{"content":"&#x4e8c;&#x3001;&#x793e;&#x4f1a;&#x7ed3;&#x6784;&#x7684;&#x6b8b;&#x9177;&#x6027;","children":[{"content":"1. <strong>&#x9636;&#x7ea7;&#x538b;&#x8feb;</strong>&#xff1a;&#x7965;&#x5b50;&#x7684;&#x4e09;&#x6b21;&#x4e70;&#x8f66;&#x5931;&#x8d25;&#xff0c;&#x672c;&#x8d28;&#x662f;&#x65e7;&#x793e;&#x4f1a;&#x5bf9;&#x5e95;&#x5c42;&#x52b3;&#x52a8;&#x8005;&#x7684;&#x5265;&#x524a;&#x3002;&#x519b;&#x9600;&#x7684;&#x63a0;&#x593a;&#x3001;&#x5b59;&#x4fa6;&#x63a2;&#x7684;&#x52d2;&#x7d22;&#x3001;&#x9ad8;&#x5229;&#x8d37;&#x7684;&#x76d8;&#x5265;&#xff0c;&#x6784;&#x6210;&#x4e86;&#x5bf9;&#x52b3;&#x52a8;&#x8005;&#x7684;&#x591a;&#x91cd;&#x538b;&#x8feb;&#x3002;","children":[],"payload":{"tag":"li","lines":"8,9","listIndex":1}},{"content":"2. <strong>&#x5236;&#x5ea6;&#x6027;&#x6b67;&#x89c6;</strong>&#xff1a;&#x7965;&#x5b50;&#x4f5c;&#x4e3a;&#x5e95;&#x5c42;&#x8f66;&#x592b;&#xff0c;&#x65e2;&#x65e0;&#x6cd5;&#x6539;&#x53d8;&#x793e;&#x4f1a;&#x5730;&#x4f4d;&#xff0c;&#x53c8;&#x65e0;&#x6cd5;&#x83b7;&#x5f97;&#x771f;&#x6b63;&#x7684;&#x5c0a;&#x4e25;&#x3002;&#x4ed6;&#x6700;&#x7ec8;&#x6ca6;&#x4e3a;&quot;&#x4e2a;&#x4eba;&#x4e3b;&#x4e49;&#x7684;&#x672b;&#x8def;&#x9b3c;&quot;&#xff0c;&#x6b63;&#x662f;&#x8fd9;&#x79cd;&#x5236;&#x5ea6;&#x6027;&#x4e0d;&#x516c;&#x7684;&#x7f29;&#x5f71;&#x3002;","children":[],"payload":{"tag":"li","lines":"9,10","listIndex":2}},{"content":"3. <strong>&#x6587;&#x5316;&#x5f02;&#x5316;</strong>&#xff1a;&#x7965;&#x5b50;&#x5728;&#x5317;&#x5e73;&#x7684;&#x751f;&#x6d3b;&#x7ecf;&#x5386;&#xff0c;&#x6298;&#x5c04;&#x51fa;&#x4f20;&#x7edf;&#x6587;&#x5316;&#x4e0e;&#x73b0;&#x4ee3;&#x6587;&#x660e;&#x7684;&#x78b0;&#x649e;&#x3002;&#x4ed6;&#x8bd5;&#x56fe;&#x901a;&#x8fc7;&#x4e70;&#x8f66;&#x6539;&#x53d8;&#x547d;&#x8fd0;&#xff0c;&#x5374;&#x6700;&#x7ec8;&#x88ab;&#x4f20;&#x7edf;&#x6587;&#x5316;&#x4e2d;&quot;&#x4eba;&#x8981;&#x5f3a;&quot;&#x7684;&#x4f26;&#x7406;&#x89c4;&#x8303;&#x4e0e;&#x73b0;&#x4ee3;&#x8d44;&#x672c;&#x903b;&#x8f91;&#x5171;&#x540c;&#x541e;&#x566c;&#x3002;","children":[],"payload":{"tag":"li","lines":"10,12","listIndex":3}}],"payload":{"tag":"h3","lines":"7,8"}},{"content":"&#x4e09;&#x3001;&#x8c61;&#x5f81;&#x610f;&#x8c61;&#x7684;&#x6df1;&#x5c42;&#x542b;&#x4e49;","children":[{"content":"1. <strong>&#x8f66;</strong>&#xff1a;&#x65e2;&#x662f;&#x7965;&#x5b50;&#x594b;&#x6597;&#x7684;&#x8c61;&#x5f81;&#xff0c;&#x4e5f;&#x662f;&#x88ab;&#x793e;&#x4f1a;&#x541e;&#x566c;&#x7684;&#x8f7d;&#x4f53;&#x3002;&#x8f66;&#x7684;&#x4e09;&#x6b21;&#x4e70;&#x5356;&#xff0c;&#x5bf9;&#x5e94;&#x7740;&#x7965;&#x5b50;&#x4e09;&#x6b21;&quot;&#x5e0c;&#x671b;&quot;&#x7684;&#x7834;&#x706d;&#x3002;","children":[],"payload":{"tag":"li","lines":"13,14","listIndex":1}},{"content":"2. <strong>&#x9a86;&#x9a7c;</strong>&#xff1a;&#x8c61;&#x5f81;&#x7965;&#x5b50;&#x575a;&#x97e7;&#x7684;&#x6027;&#x683c;&#xff0c;&#x4f46;&#x6700;&#x7ec8;&#x88ab;&#x793e;&#x4f1a;&#x73b0;&#x5b9e;&#x51fb;&#x57ae;&#xff0c;&#x6210;&#x4e3a;&quot;&#x9a86;&#x9a7c;&#x7965;&#x5b50;&quot;&#x7684;&#x4ee3;&#x79f0;&#xff0c;&#x6697;&#x793a;&#x4e2a;&#x4f53;&#x5728;&#x793e;&#x4f1a;&#x6d2a;&#x6d41;&#x4e2d;&#x7684;&#x65e0;&#x529b;&#x3002;","children":[],"payload":{"tag":"li","lines":"14,15","listIndex":2}},{"content":"3. <strong>&#x5317;&#x5e73;</strong>&#xff1a;&#x4f5c;&#x4e3a;&#x6545;&#x4e8b;&#x53d1;&#x751f;&#x7684;&#x80cc;&#x666f;&#xff0c;&#x65e2;&#x662f;&#x7965;&#x5b50;&#x594b;&#x6597;&#x7684;&#x821e;&#x53f0;&#xff0c;&#x4e5f;&#x662f;&#x538b;&#x8feb;&#x7684;&#x573a;&#x6240;&#x3002;&#x57ce;&#x5e02;&#x4e2d;&#x7684;&#x5404;&#x79cd;&#x77db;&#x76fe;&#xff08;&#x5982;&quot;&#x767d;&#x623f;&#x5b50;&quot;&#x3001;&quot;&#x9ad8;&#x5229;&#x8d37;&quot;&#xff09;&#x6784;&#x6210;&#x4e86;&#x7965;&#x5b50;&#x547d;&#x8fd0;&#x7684;&#x7262;&#x7b3c;&#x3002;","children":[],"payload":{"tag":"li","lines":"15,17","listIndex":3}}],"payload":{"tag":"h3","lines":"12,13"}},{"content":"&#x56db;&#x3001;&#x4e3b;&#x9898;&#x7684;&#x6df1;&#x523b;&#x6027;","children":[{"content":"1. <strong>&#x4e2a;&#x4f53;&#x4e0e;&#x793e;&#x4f1a;&#x7684;&#x51b2;&#x7a81;</strong>&#xff1a;&#x7965;&#x5b50;&#x7684;&#x60b2;&#x5267;&#x672c;&#x8d28;&#x4e0a;&#x662f;&#x4e2a;&#x4eba;&#x594b;&#x6597;&#x4e0e;&#x793e;&#x4f1a;&#x73b0;&#x5b9e;&#x7684;&#x51b2;&#x7a81;&#x3002;&#x4ed6;&#x8bd5;&#x56fe;&#x901a;&#x8fc7;&#x4e2a;&#x4eba;&#x52aa;&#x529b;&#x6539;&#x53d8;&#x547d;&#x8fd0;&#xff0c;&#x5374;&#x65e0;&#x6cd5;&#x9003;&#x8131;&#x793e;&#x4f1a;&#x7ed3;&#x6784;&#x7684;&#x675f;&#x7f1a;&#x3002;","children":[],"payload":{"tag":"li","lines":"18,19","listIndex":1}},{"content":"2. <strong>&#x5e0c;&#x671b;&#x4e0e;&#x7edd;&#x671b;&#x7684;&#x8fa9;&#x8bc1;</strong>&#xff1a;&#x7965;&#x5b50;&#x59cb;&#x7ec8;&#x4fdd;&#x6301;&#x7740;&quot;&#x8981;&#x5f3a;&quot;&#x7684;&#x4fe1;&#x5ff5;&#xff0c;&#x4f46;&#x6700;&#x7ec8;&#x88ab;&#x73b0;&#x5b9e;&#x51fb;&#x57ae;&#x3002;&#x8fd9;&#x79cd;&#x5e0c;&#x671b;&#x4e0e;&#x7edd;&#x671b;&#x7684;&#x8fa9;&#x8bc1;&#xff0c;&#x63ed;&#x793a;&#x4e86;&#x65e7;&#x793e;&#x4f1a;&#x5bf9;&#x52b3;&#x52a8;&#x8005;&#x7684;&#x6b8b;&#x9177;&#x3002;","children":[],"payload":{"tag":"li","lines":"19,20","listIndex":2}},{"content":"3. <strong>&#x4e2a;&#x4eba;&#x4e3b;&#x4e49;&#x7684;&#x56f0;&#x5883;</strong>&#xff1a;&#x7965;&#x5b50;&#x7684;&#x5815;&#x843d;&#xff0c;&#x672c;&#x8d28;&#x4e0a;&#x662f;&#x4e2a;&#x4eba;&#x4e3b;&#x4e49;&#x5728;&#x65e7;&#x793e;&#x4f1a;&#x4e2d;&#x7684;&#x5931;&#x8d25;&#x3002;&#x4ed6;&#x8bd5;&#x56fe;&#x901a;&#x8fc7;&#x4e2a;&#x4eba;&#x594b;&#x6597;&#x6539;&#x53d8;&#x547d;&#x8fd0;&#xff0c;&#x5374;&#x6700;&#x7ec8;&#x88ab;&#x793e;&#x4f1a;&#x7ed3;&#x6784;&#x6240;&#x541e;&#x566c;&#x3002;","children":[],"payload":{"tag":"li","lines":"20,22","listIndex":3}}],"payload":{"tag":"h3","lines":"17,18"}},{"content":"&#x4e94;&#x3001;&#x6587;&#x5b66;&#x4ef7;&#x503c;","children":[{"content":"1. <strong>&#x73b0;&#x5b9e;&#x4e3b;&#x4e49;&#x7684;&#x6df1;&#x523b;&#x6027;</strong>&#xff1a;&#x8001;&#x820d;&#x901a;&#x8fc7;&#x7965;&#x5b50;&#x7684;&#x906d;&#x9047;&#xff0c;&#x771f;&#x5b9e;&#x518d;&#x73b0;&#x4e86;&#x65e7;&#x793e;&#x4f1a;&#x5e95;&#x5c42;&#x52b3;&#x52a8;&#x8005;&#x7684;&#x751f;&#x5b58;&#x72b6;&#x6001;&#xff0c;&#x5177;&#x6709;&#x5f3a;&#x70c8;&#x7684;&#x73b0;&#x5b9e;&#x6279;&#x5224;&#x6027;&#x3002;","children":[],"payload":{"tag":"li","lines":"23,24","listIndex":1}},{"content":"2. <strong>&#x4eba;&#x7269;&#x5851;&#x9020;&#x7684;&#x7acb;&#x4f53;&#x6027;</strong>&#xff1a;&#x7965;&#x5b50;&#x4ece;&#x6700;&#x521d;&#x7684;&quot;&#x8981;&#x5f3a;&quot;&#x5230;&#x6700;&#x7ec8;&#x7684;&#x5815;&#x843d;&#xff0c;&#x5c55;&#x73b0;&#x4e86;&#x590d;&#x6742;&#x7684;&#x5fc3;&#x7406;&#x53d8;&#x5316;&#xff0c;&#x5177;&#x6709;&#x9ad8;&#x5ea6;&#x7684;&#x6587;&#x5b66;&#x611f;&#x67d3;&#x529b;&#x3002;","children":[],"payload":{"tag":"li","lines":"24,25","listIndex":2}},{"content":"3. <strong>&#x793e;&#x4f1a;&#x6279;&#x5224;&#x7684;&#x6df1;&#x523b;&#x6027;</strong>&#xff1a;&#x901a;&#x8fc7;&#x7965;&#x5b50;&#x7684;&#x906d;&#x9047;&#xff0c;&#x63ed;&#x793a;&#x4e86;&#x65e7;&#x793e;&#x4f1a;&#x5bf9;&#x52b3;&#x52a8;&#x8005;&#x7684;&#x6b8b;&#x9177;&#xff0c;&#x5177;&#x6709;&#x6df1;&#x523b;&#x7684;&#x793e;&#x4f1a;&#x6279;&#x5224;&#x610f;&#x4e49;&#x3002;","children":[],"payload":{"tag":"li","lines":"25,27","listIndex":3}}],"payload":{"tag":"h3","lines":"22,23"}}]},null)</script>
+</body>
+</html>
