@@ -3,90 +3,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>思维导图智能体</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Mindmap Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='2026051214') }}">
 </head>
 <body>
-    <div class="header-bar">
-        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="logo" class="site-logo"/>
-        <span class="site-title">
-            <span class="site-title-cn">思维导图智能体</span><br/>
-            <span class="site-title-en">Mindmap Agent</span>
-        </span>
-    </div>
-    <div class="main-container">
-        <div class="left-panel">
-            <div id="panel-a" class="panel">
-                <h2>A: 上传文档</h2>
-                <form id="upload-form">
-                    <label class="file-upload-label">
-                        <input type="file" name="file" id="file-input" accept=".pdf,.docx,.wav,.mp4" required hidden>
-                        <span id="file-name">选择文件</span>
-                        <button type="button" id="custom-upload-btn">浏览</button>
-                    </label>
-                    <button type="submit">上传并分析</button>
-                </form>
-                <div id="upload-status" class="status-message"></div>
-            </div>
-            <div id="panel-b" class="panel">
-                <h2>B: 历史记录</h2>
-                <ul id="file-list">
-                    {% for file in files %}
-                        <li data-uid="{{ file.uid }}">{{ file.original_filename }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
-        <div class="right-panel">
-            <div id="panel-c" class="panel">
-                <h2>C: 提取的文本内容</h2>
-                <pre class="content-box" id="text-content"></pre>
-            </div>
-            <div id="panel-d" class="panel">
-                <h2>D: LLM 总结 (Markdown)</h2>
-                <pre class="content-box" id="md-content"></pre>
-            </div>
-            <div id="panel-e" class="panel">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <h2 style="margin: 0;">E: 思维导图</h2>
-                    <button id="fullscreen-mindmap-btn" style="background: linear-gradient(90deg, #3a8dff 0%, #00f0ff 100%); color: #101522; border: none; border-radius: 6px; padding: 6px 16px; font-size: 0.95rem; font-weight: bold; cursor: pointer; margin-left: 12px;">全屏显示</button>
+    <svg class="icon-sprite" aria-hidden="true">
+        <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7l0-7Z"/></symbol>
+        <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/></symbol>
+        <symbol id="icon-pdf" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v5h5"/><path d="M8.5 15h7"/></symbol>
+        <symbol id="icon-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 16h6"/></symbol>
+        <symbol id="icon-book" viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H19"/></symbol>
+        <symbol id="icon-paper" viewBox="0 0 24 24"><path d="M5 3h14v18H5V3Z"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol>
+        <symbol id="icon-slides" viewBox="0 0 24 24"><path d="M4 5h16v11H4V5Z"/><path d="M12 16v4M8 21h8"/></symbol>
+        <symbol id="icon-table" viewBox="0 0 24 24"><path d="M4 5h16v14H4V5Z"/><path d="M4 10h16M4 15h16M10 5v14M16 5v14"/></symbol>
+        <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+        <symbol id="icon-wechat" viewBox="0 0 24 24"><path d="M9.5 6C5.9 6 3 8.3 3 11.2c0 1.7 1 3.2 2.6 4.1L5 18l2.8-1.4c.6.1 1.1.2 1.7.2 3.6 0 6.5-2.3 6.5-5.2S13.1 6 9.5 6Z"/><path d="M15.5 11c3 0 5.5 2 5.5 4.5 0 1.4-.8 2.7-2 3.5l.4 2-2.3-1.2c-.5.1-1 .2-1.6.2-2.8 0-5.2-1.8-5.5-4"/></symbol>
+        <symbol id="icon-audio" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></symbol>
+        <symbol id="icon-video" viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4V6Z"/><path d="m17 10 4-2v8l-4-2"/></symbol>
+        <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+        <symbol id="icon-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4V5Z"/><circle cx="9" cy="10" r="2"/><path d="m4 17 5-5 4 4 2-2 5 5"/></symbol>
+        <symbol id="icon-text" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol>
+        <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M4 6h16v12H4V6Z"/><path d="m4 7 8 6 8-6"/></symbol>
+    </svg>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <button id="brand-home-btn" class="brand" type="button" aria-label="返回主页">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Mindmap Agent" class="brand-logo">
+                <div>
+                    <div class="brand-title">Mindmap Agent</div>
+                    <div class="brand-subtitle">AI Mindmap Studio</div>
                 </div>
-                <div class="content-box iframe-container">
-                    <iframe id="mindmap-frame" src="about:blank"></iframe>
+            </button>
+            <nav class="sidebar-nav" aria-label="功能分类">
+                <button class="nav-pill active" type="button" data-route="home"><svg><use href="#icon-spark"></use></svg>AI 生成导图</button>
+                <button id="my-maps-btn" class="nav-pill" type="button" data-route="history"><svg><use href="#icon-folder"></use></svg>我的导图</button>
+
+                <div class="nav-group">
+                    <div class="section-label">PDF/文档</div>
+                    <button class="nav-item" type="button" data-kind="pdf"><svg><use href="#icon-pdf"></use></svg>PDF</button>
+                    <button class="nav-item" type="button" data-kind="doc"><svg><use href="#icon-doc"></use></svg>文档</button>
+                    <button class="nav-item" type="button" data-kind="ebook"><svg><use href="#icon-book"></use></svg>电子书</button>
+                    <button class="nav-item" type="button" data-kind="paper"><svg><use href="#icon-paper"></use></svg>研究论文</button>
+                    <button class="nav-item" type="button" data-kind="slides"><svg><use href="#icon-slides"></use></svg>幻灯片与表格</button>
                 </div>
-            </div>
-        </div>
+
+                <div class="nav-group">
+                    <div class="section-label">网页</div>
+                    <button class="nav-item" type="button" data-kind="web"><svg><use href="#icon-globe"></use></svg>网页</button>
+                    <button class="nav-item" type="button" data-kind="wechat"><svg><use href="#icon-wechat"></use></svg>微信公众号</button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="section-label">音视频</div>
+                    <button class="nav-item" type="button" data-kind="audio"><svg><use href="#icon-audio"></use></svg>音频文件</button>
+                    <button class="nav-item" type="button" data-kind="video"><svg><use href="#icon-video"></use></svg>视频文件</button>
+                    <button class="nav-item" type="button" data-kind="media-link"><svg><use href="#icon-link"></use></svg>音视频链接</button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="section-label">图像</div>
+                    <button class="nav-item" type="button" data-kind="image"><svg><use href="#icon-image"></use></svg>图像文件</button>
+                    <button class="nav-item" type="button" data-kind="image-link"><svg><use href="#icon-link"></use></svg>图像链接</button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="section-label">文本</div>
+                    <button class="nav-item" type="button" data-kind="long-text"><svg><use href="#icon-text"></use></svg>长文本</button>
+                    <button class="nav-item" type="button" data-kind="email"><svg><use href="#icon-mail"></use></svg>电子邮件</button>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="workspace">
+            <section id="start-view" class="start-view">
+                <div class="hero-card">
+                    <button id="hero-home-btn" class="hero-brand" type="button" aria-label="返回主页">
+                        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Mindmap Agent">
+                        <span>Mindmap Agent</span>
+                    </button>
+                    <h1 id="hero-title">将万卷书，种成一棵思维之树</h1>
+                    <p id="hero-copy" class="hero-copy">支持 PDF、DOCX、图片、音频、视频、微信公众号链接，也可以直接粘贴文本。系统会自动完成识别、总结和脑图生成。</p>
+
+                    <form id="upload-form" class="input-console">
+                        <input type="hidden" name="input_mode" id="input-mode" value="home">
+                        <textarea id="manual-text" name="manual_text" placeholder="在这里手动输入、粘贴文本，或只粘贴一个微信公众号文章链接..."></textarea>
+                        <div class="input-actions">
+                            <label class="file-picker" aria-label="选择文件">
+                                <input type="file" name="file" id="file-input" accept=".pdf,.docx,image/*,audio/*,video/*">
+                                <span class="file-picker-icon">↑</span>
+                                <span id="file-name">选择文件</span>
+                            </label>
+                            <button class="primary-action" type="submit">开始生成</button>
+                        </div>
+                    </form>
+
+                    <div class="format-row">
+                        <span>PDF</span>
+                        <span>DOCX</span>
+                        <span>图片</span>
+                        <span>音频</span>
+                        <span>视频</span>
+                        <span>公众号链接</span>
+                        <span>手动文本</span>
+                    </div>
+                    <div id="upload-status" class="status-message"></div>
+                </div>
+            </section>
+
+            <section id="history-view" class="history-view hidden">
+                <div class="history-page">
+                    <div class="history-page-header">
+                        <div>
+                            <span class="page-kicker">我的导图</span>
+                            <h1>历史生成记录</h1>
+                            <p>点击任意记录即可打开提取文本、Markdown 总结和思维导图。</p>
+                        </div>
+                        <button id="history-new-task-btn" class="primary-action" type="button">新建导图</button>
+                    </div>
+                    <ul id="file-list" class="history-grid">
+                        {% for file in files %}
+                            <li data-uid="{{ file.uid }}">
+                                <span class="history-file-icon"><svg><use href="#icon-folder"></use></svg></span>
+                                <span class="history-file-name">{{ file.original_filename }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+
+            <section id="process-view" class="process-view hidden">
+                <header class="process-header">
+                    <div>
+                        <button id="new-task-btn" type="button" class="ghost-action">新建任务</button>
+                    </div>
+                    <div class="header-actions">
+                        <button id="expand-all-btn" type="button">展开全部</button>
+                    </div>
+                </header>
+                <div class="timeline">
+                    <section id="panel-steps" class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-card">
+                            <div class="panel-header compact">
+                                <div>
+                                    <h2>处理步骤</h2>
+                                    <span class="panel-state">实时进度</span>
+                                </div>
+                                <button class="panel-toggle" type="button" data-panel="panel-steps">折叠</button>
+                            </div>
+                            <ol id="step-list" class="step-list"></ol>
+                        </div>
+                    </section>
+
+                    <section id="panel-c" class="timeline-item hidden">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-card">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>提取文本</h2>
+                                    <span id="text-state" class="panel-state">等待输入</span>
+                                </div>
+                                <div class="panel-actions">
+                                    <button id="copy-text-btn" type="button">复制</button>
+                                    <button id="save-text-btn" type="button">保存</button>
+                                    <button class="panel-toggle" type="button" data-panel="panel-c">折叠</button>
+                                </div>
+                            </div>
+                            <pre class="text-surface" id="text-content"></pre>
+                        </div>
+                    </section>
+
+                    <section id="panel-d" class="timeline-item hidden">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-card">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Markdown 总结</h2>
+                                    <span id="md-state" class="panel-state">等待生成</span>
+                                </div>
+                                <div class="panel-actions">
+                                    <button id="copy-md-btn" type="button">复制</button>
+                                    <button id="save-md-btn" type="button">保存</button>
+                                    <button id="apply-md-btn" type="button" disabled>应用到脑图</button>
+                                    <button class="panel-toggle" type="button" data-panel="panel-d">折叠</button>
+                                </div>
+                            </div>
+                            <textarea class="text-surface markdown-editor" id="md-content" spellcheck="false"></textarea>
+                        </div>
+                    </section>
+
+                    <section id="panel-e" class="timeline-item hidden">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-card mindmap-card">
+                            <div class="panel-header compact">
+                                <div>
+                                    <h2>思维导图</h2>
+                                    <span class="panel-state">当前页面预览</span>
+                                </div>
+                                <div class="panel-actions">
+                                    <button id="copy-mindmap-btn" type="button">复制</button>
+                                    <button id="save-mindmap-btn" type="button">保存图片</button>
+                                    <button id="fullscreen-mindmap-btn" type="button">全屏脑图</button>
+                                </div>
+                            </div>
+                            <div class="mindmap-frame-wrap">
+                                <iframe id="mindmap-frame" src="about:blank" title="Mindmap Preview"></iframe>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="panel-link" class="timeline-item hidden">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-card">
+                            <div class="panel-header compact">
+                                <div>
+                                    <h2>在线链接</h2>
+                                    <span class="panel-state">思维导图 HTML 页面</span>
+                                </div>
+                                <div class="panel-actions">
+                                    <button id="copy-link-btn" type="button">复制链接</button>
+                                    <a id="open-link-btn" class="button-link" href="#" target="_blank" rel="noopener">打开</a>
+                                </div>
+                            </div>
+                            <a id="mindmap-link" class="link-surface" href="#" target="_blank" rel="noopener"></a>
+                        </div>
+                    </section>
+                    <section id="stream-indicator" class="timeline-item stream-indicator hidden" aria-live="polite">
+                        <div class="timeline-dot active"></div>
+                        <div class="stream-card">
+                            <span class="stream-pulse"></span>
+                            <span id="stream-indicator-text">正在准备任务...</span>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
     </div>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script>
-    // 自定义文件上传按钮逻辑
-    const fileInput = document.getElementById('file-input');
-    const fileName = document.getElementById('file-name');
-    const customBtn = document.getElementById('custom-upload-btn');
-    if (fileInput && fileName && customBtn) {
-        customBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            fileInput.click();
-        });
-        fileInput.addEventListener('change', function() {
-            fileName.textContent = fileInput.files.length ? fileInput.files[0].name : '选择文件';
-        });
-    }
-    // 全屏显示思维导图
-    document.getElementById('fullscreen-mindmap-btn')?.addEventListener('click', function() {
-        const iframe = document.getElementById('mindmap-frame');
-        if (iframe.requestFullscreen) {
-            iframe.requestFullscreen();
-        } else if (iframe.webkitRequestFullscreen) {
-            iframe.webkitRequestFullscreen();
-        } else if (iframe.mozRequestFullScreen) {
-            iframe.mozRequestFullScreen();
-        } else if (iframe.msRequestFullscreen) {
-            iframe.msRequestFullscreen();
-        } else {
-            alert('当前浏览器不支持全屏API');
-        }
-    });
-    </script>
+    <div id="mindmap-fullscreen" class="mindmap-fullscreen hidden" role="dialog" aria-modal="true">
+        <button id="close-fullscreen-btn" class="close-fullscreen-btn" type="button">退出全屏</button>
+        <iframe id="fullscreen-mindmap-frame" src="about:blank" title="Fullscreen Mindmap"></iframe>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js', v='2026051214') }}"></script>
 </body>
 </html>

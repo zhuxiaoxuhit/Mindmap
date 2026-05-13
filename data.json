@@ -250,5 +250,316 @@
         "original_filename": "video.mp4",
         "status": "processed",
         "timestamp": 1752745509.3381615
+    },
+    "8851f5e2-00a9-49f8-b4ae-fff15a4e12c8": {
+        "uid": "8851f5e2-00a9-49f8-b4ae-fff15a4e12c8",
+        "original_filename": "SBTI-PET_1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778494133.078157
+    },
+    "a75383c0-e7f0-4a69-8a24-4fbe943c239f": {
+        "uid": "a75383c0-e7f0-4a69-8a24-4fbe943c239f",
+        "original_filename": "2792645108_4026be7ad2c55e9b8933e7da2378b1d115576695022656758157.wav",
+        "status": "processing",
+        "timestamp": 1778494546.7620666
+    },
+    "7712ccdc-830d-4687-bdcc-aad3c5a67c24": {
+        "uid": "7712ccdc-830d-4687-bdcc-aad3c5a67c24",
+        "original_filename": "Generated_Audio_April_16_2026_-_5_58PM.wav",
+        "status": "processed",
+        "timestamp": 1778494739.2150033
+    },
+    "afd42d4d-d851-4175-bacf-2b1506f38746": {
+        "uid": "afd42d4d-d851-4175-bacf-2b1506f38746",
+        "original_filename": "Generated_Audio_April_16_2026_-_5_58PM.wav",
+        "status": "processed",
+        "timestamp": 1778501325.8371055
+    },
+    "7c57e40d-a09a-4641-865c-5baa393d79e9": {
+        "uid": "7c57e40d-a09a-4641-865c-5baa393d79e9",
+        "original_filename": "agent_1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778501417.4720788
+    },
+    "95b8717d-0f3c-4145-a76c-d51b2a04a7be": {
+        "uid": "95b8717d-0f3c-4145-a76c-d51b2a04a7be",
+        "original_filename": "1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778509098.589277
+    },
+    "dafccb69-7a37-4e73-8931-90e6d09f79dd": {
+        "uid": "dafccb69-7a37-4e73-8931-90e6d09f79dd",
+        "original_filename": "1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778510131.8139381
+    },
+    "608c8390-bca7-4b54-9c16-97922d96ed66": {
+        "uid": "608c8390-bca7-4b54-9c16-97922d96ed66",
+        "original_filename": "1080p_1.35x.mp4",
+        "filepath": "uploads/608c8390-bca7-4b54-9c16-97922d96ed66_1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778511871.2231045
+    },
+    "e68d9a8c-d2d5-426c-bc5f-831c0b23b608": {
+        "uid": "e68d9a8c-d2d5-426c-bc5f-831c0b23b608",
+        "original_filename": "agent_1080p_1.35x.mp4",
+        "filepath": "uploads/e68d9a8c-d2d5-426c-bc5f-831c0b23b608_agent_1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778512128.471938
+    },
+    "77f727f1-6980-43bc-a3c5-3db9017adc69": {
+        "uid": "77f727f1-6980-43bc-a3c5-3db9017adc69",
+        "original_filename": "1080p_1.35x.mp4",
+        "filepath": "uploads/77f727f1-6980-43bc-a3c5-3db9017adc69_1080p_1.35x.mp4",
+        "status": "processed",
+        "timestamp": 1778513813.0210483
+    },
+    "332f64a3-eb27-4d75-9f80-70c07ee995e1": {
+        "uid": "332f64a3-eb27-4d75-9f80-70c07ee995e1",
+        "original_filename": "1080p_1.35x.mp4",
+        "filepath": "uploads/332f64a3-eb27-4d75-9f80-70c07ee995e1_1080p_1.35x.mp4",
+        "source_type": "video",
+        "status": "processed",
+        "timestamp": 1778515210.5581982
+    },
+    "e5887e39-7b93-4051-8db6-a15f03d84734": {
+        "uid": "e5887e39-7b93-4051-8db6-a15f03d84734",
+        "original_filename": "SBTI-PET_1080p_1.35x.mp4",
+        "filepath": "uploads/e5887e39-7b93-4051-8db6-a15f03d84734_SBTI-PET_1080p_1.35x.mp4",
+        "source_type": "video",
+        "status": "processed",
+        "timestamp": 1778515781.6938744
+    },
+    "be3fdc0f-1d97-46c0-9a71-71da565c89d0": {
+        "uid": "be3fdc0f-1d97-46c0-9a71-71da565c89d0",
+        "original_filename": "pdf",
+        "filepath": "uploads/be3fdc0f-1d97-46c0-9a71-71da565c89d0_pdf",
+        "source_type": "file",
+        "status": "processing",
+        "timestamp": 1778516029.682954
+    },
+    "04a065f8-2025-4140-8364-5134681d989b": {
+        "uid": "04a065f8-2025-4140-8364-5134681d989b",
+        "original_filename": "20260430.docx",
+        "filepath": "uploads/04a065f8-2025-4140-8364-5134681d989b_20260430.docx",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778516044.3213525
+    },
+    "9c76dcc3-85d2-4194-bcac-c73474059b44": {
+        "uid": "9c76dcc3-85d2-4194-bcac-c73474059b44",
+        "original_filename": "png",
+        "filepath": "uploads/9c76dcc3-85d2-4194-bcac-c73474059b44_png",
+        "source_type": "file",
+        "status": "processing",
+        "timestamp": 1778516745.6559718
+    },
+    "dece258a-4964-4ff9-b007-0b8f1264e192": {
+        "uid": "dece258a-4964-4ff9-b007-0b8f1264e192",
+        "original_filename": "png",
+        "filepath": "uploads/dece258a-4964-4ff9-b007-0b8f1264e192_png",
+        "source_type": "file",
+        "status": "processing",
+        "timestamp": 1778516781.6859899
+    },
+    "90e7c493-c7f6-4274-87e7-364f691b70ec": {
+        "uid": "90e7c493-c7f6-4274-87e7-364f691b70ec",
+        "original_filename": "2026520261.pdf",
+        "filepath": "uploads/90e7c493-c7f6-4274-87e7-364f691b70ec_2026520261.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778516944.1788437
+    },
+    "26684b6e-5d70-4afb-9773-2fca12ac0be4": {
+        "uid": "26684b6e-5d70-4afb-9773-2fca12ac0be4",
+        "original_filename": "png",
+        "filepath": "uploads/26684b6e-5d70-4afb-9773-2fca12ac0be4_png",
+        "source_type": "file",
+        "status": "processing",
+        "timestamp": 1778517012.6423225
+    },
+    "c8b851e2-3142-4535-8dda-b29cd970f70f": {
+        "uid": "c8b851e2-3142-4535-8dda-b29cd970f70f",
+        "original_filename": "cd8eabc9ece459ece6e2cde7c21f1d0b_seg0024.wav",
+        "filepath": "uploads/c8b851e2-3142-4535-8dda-b29cd970f70f_cd8eabc9ece459ece6e2cde7c21f1d0b_seg0024.wav",
+        "source_type": "audio",
+        "status": "processed",
+        "timestamp": 1778517066.0254815
+    },
+    "52ea519b-a20e-44ab-864b-d2c0baa0e785": {
+        "uid": "52ea519b-a20e-44ab-864b-d2c0baa0e785",
+        "original_filename": "20260430.docx",
+        "filepath": "uploads/52ea519b-a20e-44ab-864b-d2c0baa0e785_20260430.docx",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778517127.3341033
+    },
+    "3c054519-e3e3-4a80-b86a-958137016e18": {
+        "uid": "3c054519-e3e3-4a80-b86a-958137016e18",
+        "original_filename": "2026520261.pdf",
+        "filepath": "uploads/3c054519-e3e3-4a80-b86a-958137016e18_2026520261.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778517305.513541
+    },
+    "561367f9-24b2-4fd9-bee1-bac52379160a": {
+        "uid": "561367f9-24b2-4fd9-bee1-bac52379160a",
+        "original_filename": "01.26-191.pdf",
+        "filepath": "uploads/561367f9-24b2-4fd9-bee1-bac52379160a_01.26-191.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778557084.1625714
+    },
+    "453eb48c-cf24-4565-b5c5-0bee8a61003e": {
+        "uid": "453eb48c-cf24-4565-b5c5-0bee8a61003e",
+        "original_filename": "12026.pdf",
+        "filepath": "uploads/453eb48c-cf24-4565-b5c5-0bee8a61003e_12026.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778557255.1465757
+    },
+    "e04f20fe-eb47-41f1-a35f-f23ae5722b27": {
+        "uid": "e04f20fe-eb47-41f1-a35f-f23ae5722b27",
+        "original_filename": "pdf",
+        "filepath": "uploads/e04f20fe-eb47-41f1-a35f-f23ae5722b27_pdf",
+        "source_type": "file",
+        "status": "processing",
+        "timestamp": 1778557682.6756537
+    },
+    "d73e77e2-53b4-43e3-aaa9-8d8e67fb1520": {
+        "uid": "d73e77e2-53b4-43e3-aaa9-8d8e67fb1520",
+        "original_filename": "MEM4022_.pdf",
+        "filepath": "uploads/d73e77e2-53b4-43e3-aaa9-8d8e67fb1520_MEM4022_.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778557733.765954
+    },
+    "09f99973-5086-40b4-bc79-3ab16b832462": {
+        "uid": "09f99973-5086-40b4-bc79-3ab16b832462",
+        "original_filename": "大模型不认识马嘉祺？我们做了一次全链路排查",
+        "filepath": "",
+        "source_type": "wechat",
+        "status": "processed",
+        "timestamp": 1778559770.610813
+    },
+    "3459a9d4-17cc-463b-8236-cc992096f820": {
+        "uid": "3459a9d4-17cc-463b-8236-cc992096f820",
+        "original_filename": "中央网信办：短视频发布必经内容标注-新华网",
+        "filepath": "",
+        "source_type": "web",
+        "status": "processed",
+        "timestamp": 1778584573.926836
+    },
+    "73aac1ae-1eb7-4319-ae02-21ff4dd4e016": {
+        "uid": "73aac1ae-1eb7-4319-ae02-21ff4dd4e016",
+        "original_filename": "uploaded.wav",
+        "filepath": "uploads/73aac1ae-1eb7-4319-ae02-21ff4dd4e016_uploaded.wav",
+        "source_type": "audio",
+        "status": "processing",
+        "timestamp": 1778584635.6874638
+    },
+    "599105bc-4874-4ba0-83eb-30477cb0de51": {
+        "uid": "599105bc-4874-4ba0-83eb-30477cb0de51",
+        "original_filename": "uploaded.wav",
+        "filepath": "uploads/599105bc-4874-4ba0-83eb-30477cb0de51_uploaded.wav",
+        "source_type": "audio",
+        "status": "processing",
+        "timestamp": 1778584647.7034807
+    },
+    "6787bbf0-7dcd-431e-a730-8e1496b9a583": {
+        "uid": "6787bbf0-7dcd-431e-a730-8e1496b9a583",
+        "original_filename": "uploaded.wav",
+        "filepath": "uploads/6787bbf0-7dcd-431e-a730-8e1496b9a583_uploaded.wav",
+        "source_type": "audio",
+        "status": "processed",
+        "timestamp": 1778584969.6475596
+    },
+    "4c2bb13d-7946-4adc-8e3f-24d35f866618": {
+        "uid": "4c2bb13d-7946-4adc-8e3f-24d35f866618",
+        "original_filename": "uploaded.wav",
+        "filepath": "uploads/4c2bb13d-7946-4adc-8e3f-24d35f866618_uploaded.wav",
+        "source_type": "audio",
+        "status": "processed",
+        "timestamp": 1778585444.131501
+    },
+    "c6c727f1-4db0-46e0-b441-b00713e582dd": {
+        "uid": "c6c727f1-4db0-46e0-b441-b00713e582dd",
+        "original_filename": "PPT_SmartCane.pptx",
+        "filepath": "uploads/c6c727f1-4db0-46e0-b441-b00713e582dd_PPT_SmartCane.pptx",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778585881.8262532
+    },
+    "4508a452-9535-4b6b-ad30-9f64b4531845": {
+        "uid": "4508a452-9535-4b6b-ad30-9f64b4531845",
+        "original_filename": "2.pptx",
+        "filepath": "uploads/4508a452-9535-4b6b-ad30-9f64b4531845_2.pptx",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778586085.2579267
+    },
+    "35d1b2a7-0ad9-4090-97cc-5ef08e9fead8": {
+        "uid": "35d1b2a7-0ad9-4090-97cc-5ef08e9fead8",
+        "original_filename": "uploaded.wav",
+        "filepath": "uploads/35d1b2a7-0ad9-4090-97cc-5ef08e9fead8_uploaded.wav",
+        "source_type": "audio",
+        "status": "processed",
+        "timestamp": 1778586152.3342283
+    },
+    "bf107c33-2982-41eb-9acc-d1c3ad824c07": {
+        "uid": "bf107c33-2982-41eb-9acc-d1c3ad824c07",
+        "original_filename": "Real-Time_Edge_Timbre_Practice.pdf",
+        "filepath": "uploads/bf107c33-2982-41eb-9acc-d1c3ad824c07_Real-Time_Edge_Timbre_Practice.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778586690.4239836
+    },
+    "d7848778-3094-4134-a985-e6f1b6e324fe": {
+        "uid": "d7848778-3094-4134-a985-e6f1b6e324fe",
+        "original_filename": "uploaded.png",
+        "filepath": "uploads/d7848778-3094-4134-a985-e6f1b6e324fe_uploaded.png",
+        "source_type": "image",
+        "status": "processed",
+        "timestamp": 1778586772.2345438
+    },
+    "02d23ee2-fceb-4068-8dfc-6c67b486b8ae": {
+        "uid": "02d23ee2-fceb-4068-8dfc-6c67b486b8ae",
+        "original_filename": "Xiaoxu Zhu - Speech AI ResearcherXiaoxu Zhu - Speech AI Researcher",
+        "filepath": "",
+        "source_type": "web",
+        "status": "processed",
+        "timestamp": 1778602354.046282
+    },
+    "cbb60fd7-0665-4f61-9b51-d6e64d45b19f": {
+        "uid": "cbb60fd7-0665-4f61-9b51-d6e64d45b19f",
+        "original_filename": "腾讯优图&amp;南大开源首个支持“唱歌+角色扮演”的端到端语音大模型！一机搞定对话、唱歌与演戏，15.8K小时语料炼成",
+        "filepath": "",
+        "source_type": "wechat",
+        "status": "processed",
+        "timestamp": 1778602459.1222908
+    },
+    "ff3cf192-99b1-47dc-9b6b-8015186d12a0": {
+        "uid": "ff3cf192-99b1-47dc-9b6b-8015186d12a0",
+        "original_filename": "0512.pptx",
+        "filepath": "uploads/ff3cf192-99b1-47dc-9b6b-8015186d12a0_0512.pptx",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778602536.214331
+    },
+    "34b3e22b-0bd8-4f00-bb6c-a21201c00958": {
+        "uid": "34b3e22b-0bd8-4f00-bb6c-a21201c00958",
+        "original_filename": "output2.wav",
+        "filepath": "uploads/34b3e22b-0bd8-4f00-bb6c-a21201c00958_output2.wav",
+        "source_type": "audio",
+        "status": "processed",
+        "timestamp": 1778602757.1023428
+    },
+    "f5029924-a9a5-409c-b3bc-2da8bc4fb454": {
+        "uid": "f5029924-a9a5-409c-b3bc-2da8bc4fb454",
+        "original_filename": "uploaded.pdf",
+        "filepath": "uploads/f5029924-a9a5-409c-b3bc-2da8bc4fb454_uploaded.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778657259.8026733
     }
 }

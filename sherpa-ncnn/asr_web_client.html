@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> 鲲鹏 AI 面试系统- 实时语音识别服务</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(192.168.53.75.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(192.168.53.75.1);
+            transition: transform 0.3s ease;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .status-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .status-card.connected {
+            background: #c6f6d5;
+            color: #2f855a;
+            border: 2px solid #68d391;
+        }
+
+        .status-card.disconnected {
+            background: #fed7d7;
+            color: #c53030;
+            border: 2px solid #fc8181;
+        }
+
+        .status-card.recording {
+            background: #fefcbf;
+            color: #d69e2e;
+            border: 2px solid #f6ad55;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .btn-danger:hover {
+            background: #feb2b2;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .volume-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .volume-bar {
+            display: flex;
+            gap: 3px;
+            align-items: end;
+        }
+
+        .volume-level {
+            width: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            transition: background-color 0.1s ease;
+        }
+
+        .volume-level.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .result-section {
+            grid-column: 1 / -1;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-mode {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .segment-info {
+            font-size: 0.9rem;
+            color: #718096;
+            padding: 5px 10px;
+            background: #f7fafc;
+            border-radius: 5px;
+        }
+
+        .result-text {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            min-height: 120px;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #2d3748;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            transition: all 0.3s ease;
+        }
+
+        .result-text.active {
+            border-color: #667eea;
+            background: #ebf8ff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .result-text:empty::before {
+            content: "🎤 识别结果将在这里显示...";
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .history-text {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .history-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(192.168.53.75.05);
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-item-header {
+            color: #718096;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .recording-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #f56565;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>鲲鹏 AI 面试系统- 实时语音识别</h1>
+        </div>
+
+        <div class="main-content">
+            <!-- 控制面板 -->
+            <div class="card">
+                <h2>控制面板</h2>
+                
+                <div id="status" class="status-card disconnected">
+                     连接服务器中...
+                </div>
+
+                <div class="controls">
+                    <button id="startBtn" class="btn btn-primary" disabled>
+                        开始录音
+                    </button>
+                    <button id="stopBtn" class="btn btn-danger" disabled>
+                        停止录音
+                    </button>
+                    <button id="clearBtn" class="btn btn-secondary">
+                        清空结果
+                    </button>
+                    <button id="togglePunctBtn" class="btn btn-secondary">
+                        切换显示
+                    </button>
+                </div>
+
+                <div id="volumeIndicator" class="volume-indicator" style="display: none;">
+                    <span>音量:</span>
+                    <div class="volume-bar">
+                        <div class="volume-level" style="height: 5px;"></div>
+                        <div class="volume-level" style="height: 8px;"></div>
+                        <div class="volume-level" style="height: 12px;"></div>
+                        <div class="volume-level" style="height: 16px;"></div>
+                        <div class="volume-level" style="height: 20px;"></div>
+                        <div class="volume-level" style="height: 16px;"></div>
+                        <div class="volume-level" style="height: 12px;"></div>
+                        <div class="volume-level" style="height: 8px;"></div>
+                        <div class="volume-level" style="height: 5px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 识别结果 -->
+        <div class="card result-section">
+            <div class="result-header">
+                <div class="result-mode">
+                    <span id="resultIcon">📝</span>
+                    <span id="resultMode">识别结果（实时）</span>
+                </div>
+                <div class="segment-info" id="segmentInfo">句段: 0</div>
+            </div>
+            
+            <div id="resultText" class="result-text"></div>
+            
+            <!-- 历史结果区域 -->
+            <div id="historySection" class="history-section" style="display: none;">
+                <div class="history-header">
+                    <span>📚</span>
+                    <span>历史记录</span>
+                </div>
+                <div id="historyText" class="history-text"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p id="wsConnection">基于 Sherpa-NCNN 的实时语音识别系统</p>
+            <p style="font-size: 0.9rem; opacity: 0.8;">
+                💡 使用VAD技术检测语音结束 | 自动标点恢复 | 实时显示 + 历史记录
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 🔧 配置区域 - 请根据您的服务器地址修改
+        const CONFIG = {
+            // WebSocket服务器地址配置
+            // 本地测试使用: '192.168.53.75' 或 '127.0.0.1'
+            // 云服务器使用: 您的服务器IP地址
+            WS_HOST: '192.168.53.75',  // 自动检测当前页面的域名
+            WS_PORT: 9554,  // WebSocket端口
+            
+            // 手动指定服务器地址（如果自动检测不准确）
+            // WS_HOST: '192.168.53.75',  // 替换为您的服务器IP
+            // WS_HOST: 'your-server.com', // 或您的域名
+        };
+
+        class ASRWebClient {
+            constructor() {
+                this.websocket = null;
+                this.mediaRecorder = null;
+                this.audioContext = null;
+                this.microphone = null;
+                this.processor = null;
+                this.isRecording = false;
+                this.isConnected = false;
+                
+                // 句段管理
+                this.currentSegmentId = 0;
+                this.finishedSegments = [];  // 完成的句段列表
+                this.showPunctuation = true;
+
+                this.statusEl = document.getElementById('status');
+                this.startBtn = document.getElementById('startBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.clearBtn = document.getElementById('clearBtn');
+                this.togglePunctBtn = document.getElementById('togglePunctBtn');
+                this.resultText = document.getElementById('resultText');
+                this.resultIcon = document.getElementById('resultIcon');
+                this.resultMode = document.getElementById('resultMode');
+                this.segmentInfo = document.getElementById('segmentInfo');
+                this.historySection = document.getElementById('historySection');
+                this.historyText = document.getElementById('historyText');
+                this.volumeIndicator = document.getElementById('volumeIndicator');
+
+                this.setupEventListeners();
+                this.connectWebSocket();
+            }
+
+            setupEventListeners() {
+                this.startBtn.addEventListener('click', () => this.startRecording());
+                this.stopBtn.addEventListener('click', () => this.stopRecording());
+                this.clearBtn.addEventListener('click', () => this.clearResult());
+                this.togglePunctBtn.addEventListener('click', () => this.togglePunctuationDisplay());
+            }
+
+            togglePunctuationDisplay() {
+                this.showPunctuation = !this.showPunctuation;
+                this.updateDisplayMode();
+                this.updateHistoryDisplay();
+            }
+
+            updateDisplayMode() {
+                if (this.showPunctuation) {
+                    this.resultMode.textContent = "识别结果（带标点）";
+                    this.togglePunctBtn.innerHTML = '<span>📖</span> 显示原始';
+                } else {
+                    this.resultMode.textContent = "识别结果（原始）";
+                    this.togglePunctBtn.innerHTML = '<span>📝</span> 显示标点';
+                }
+            }
+
+            connectWebSocket() {
+                const wsUrl = `ws://${CONFIG.WS_HOST}:${CONFIG.WS_PORT}`;
+                this.updateStatus(`🔄 连接服务器中... (${wsUrl})`, 'disconnected');
+                
+                try {
+                    this.websocket = new WebSocket(wsUrl);
+                    
+                    this.websocket.onopen = () => {
+                        this.isConnected = true;
+                        this.updateStatus(`✅ 已连接到语音识别服务`, 'connected');
+                        this.startBtn.disabled = false;
+                    };
+
+                    this.websocket.onmessage = (event) => {
+                        try {
+                            const data = JSON.parse(event.data);
+                            if (data.type === 'recognition_result') {
+                                this.handleRecognitionResult(data);
+                            }
+                        } catch (error) {
+                            console.error('解析消息失败:', error);
+                        }
+                    };
+
+                    this.websocket.onerror = (error) => {
+                        console.error('WebSocket错误:', error);
+                        this.updateStatus(`❌ 连接错误`, 'disconnected');
+                    };
+
+                    this.websocket.onclose = () => {
+                        this.isConnected = false;
+                        this.updateStatus(`🔴 连接断开`, 'disconnected');
+                        this.startBtn.disabled = true;
+                        this.stopBtn.disabled = true;
+                        
+                        // 尝试重连
+                        setTimeout(() => {
+                            if (!this.isConnected) {
+                                this.connectWebSocket();
+                            }
+                        }, 3000);
+                    };
+                } catch (error) {
+                    console.error('连接WebSocket失败:', error);
+                    this.updateStatus(`❌ 连接失败`, 'disconnected');
+                }
+            }
+
+            async startRecording() {
+                try {
+                    // 获取麦克风权限
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            sampleRate: 16000,
+                            channelCount: 1,
+                            echoCancellation: true,
+                            noiseSuppression: true
+                        } 
+                    });
+
+                    // 创建音频上下文
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                        sampleRate: 16000
+                    });
+
+                    const source = this.audioContext.createMediaStreamSource(stream);
+                    
+                    // 尝试使用AudioWorklet，如果失败则使用ScriptProcessorNode
+                    try {
+                        await this.setupAudioWorklet(source);
+                    } catch (workletError) {
+                        console.warn('AudioWorklet不可用，使用ScriptProcessorNode:', workletError);
+                        this.setupScriptProcessor(source);
+                    }
+
+                    this.isRecording = true;
+                    this.updateStatus('🎤 正在录音...', 'recording');
+                    this.startBtn.disabled = true;
+                    this.stopBtn.disabled = false;
+                    this.resultIcon.textContent = '🎤';
+                    this.volumeIndicator.style.display = 'flex';
+                    this.resultText.classList.add('active');
+
+                    // 发送开始信号
+                    if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+                        this.websocket.send(JSON.stringify({ type: 'start' }));
+                    }
+
+                } catch (error) {
+                    console.error('开始录音失败:', error);
+                    this.updateStatus('❌ 录音失败: ' + error.message, 'disconnected');
+                }
+            }
+
+            async setupAudioWorklet(source) {
+                // 创建音频处理器使用AudioWorklet
+                await this.audioContext.audioWorklet.addModule(this.createWorkletScript());
+                this.processor = new AudioWorkletNode(this.audioContext, 'audio-processor');
+                
+                // 连接音频节点
+                source.connect(this.processor);
+                
+                // 处理音频数据
+                this.processor.port.onmessage = (event) => {
+                    const audioData = event.data;
+                    this.sendAudioData(audioData);
+                };
+            }
+
+            setupScriptProcessor(source) {
+                // 使用ScriptProcessorNode作为降级方案
+                const bufferSize = 4096;
+                this.processor = this.audioContext.createScriptProcessor(bufferSize, 1, 1);
+                
+                this.processor.onaudioprocess = (event) => {
+                    const inputBuffer = event.inputBuffer;
+                    const inputData = inputBuffer.getChannelData(0);
+                    
+                    // 复制数据到新数组
+                    const audioData = new Float32Array(inputData.length);
+                    audioData.set(inputData);
+                    
+                    this.sendAudioData(Array.from(audioData));
+                };
+                
+                // 连接音频节点
+                source.connect(this.processor);
+                this.processor.connect(this.audioContext.destination);
+            }
+
+            sendAudioData(audioData) {
+                if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+                    // 发送音频数据到后端
+                    const float32Array = new Float32Array(audioData);
+                    this.websocket.send(float32Array.buffer);
+                }
+            }
+
+            stopRecording() {
+                this.isRecording = false;
+                
+                if (this.processor) {
+                    // 断开音频处理器连接
+                    this.processor.disconnect();
+                    
+                    // 如果是ScriptProcessorNode，需要额外清理
+                    if (this.processor.onaudioprocess) {
+                        this.processor.onaudioprocess = null;
+                    }
+                    
+                    this.processor = null;
+                }
+                
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+
+                this.updateStatus('✅ 已连接到语音识别服务', 'connected');
+                this.startBtn.disabled = false;
+                this.stopBtn.disabled = true;
+                this.resultIcon.textContent = '📝';
+                this.volumeIndicator.style.display = 'none';
+                this.resultText.classList.remove('active');
+
+                // 发送结束信号
+                if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
+                    this.websocket.send(JSON.stringify({ type: 'end' }));
+                }
+            }
+
+            handleRecognitionResult(data) {
+                const { text, text_with_punctuation, is_final, segment_id } = data;
+                
+                // 更新当前句段ID
+                this.currentSegmentId = segment_id || 0;
+                this.segmentInfo.textContent = `句段: ${this.currentSegmentId}`;
+                
+                if (is_final) {
+                    // 完成的句段 - 添加到历史记录
+                    this.finishedSegments.push({
+                        id: this.currentSegmentId,
+                        original: text,
+                        punctuated: text_with_punctuation || text,
+                        timestamp: new Date().toLocaleTimeString()
+                    });
+                    
+                    // 清空当前显示区域
+                    this.resultText.textContent = '';
+                    this.resultIcon.textContent = '📝';
+                    this.resultMode.textContent = this.showPunctuation ? "识别结果（带标点）" : "识别结果（原始）";
+                    
+                    // 更新历史显示
+                    this.updateHistoryDisplay();
+                    
+                    console.log(`✅ 完成句段 ${this.currentSegmentId}: ${text_with_punctuation || text}`);
+                } else {
+                    // 实时结果 - 显示在当前区域
+                    const displayText = this.showPunctuation ? (text_with_punctuation || text) : text;
+                    this.resultText.textContent = displayText;
+                    this.resultIcon.innerHTML = '<span class="recording-indicator"></span>';
+                    this.resultMode.textContent = this.showPunctuation ? "识别结果（实时/带标点）" : "识别结果（实时/原始）";
+                }
+            }
+
+            updateHistoryDisplay() {
+                if (this.finishedSegments.length === 0) {
+                    this.historySection.style.display = 'none';
+                    return;
+                }
+                
+                this.historySection.style.display = 'block';
+                
+                const historyHtml = this.finishedSegments.map(segment => {
+                    const displayText = this.showPunctuation ? segment.punctuated : segment.original;
+                    return `<div class="history-item">
+                        <div class="history-item-header">句段 ${segment.id} - ${segment.timestamp}</div>
+                        <div>${displayText}</div>
+                    </div>`;
+                }).join('');
+                
+                this.historyText.innerHTML = historyHtml;
+                
+                // 自动滚动到底部
+                this.historyText.scrollTop = this.historyText.scrollHeight;
+            }
+
+            clearResult() {
+                this.resultText.textContent = '';
+                this.resultIcon.textContent = '📝';
+                this.finishedSegments = [];
+                this.currentSegmentId = 0;
+                this.segmentInfo.textContent = '句段: 0';
+                this.historySection.style.display = 'none';
+                this.updateDisplayMode();
+            }
+
+            updateStatus(message, type) {
+                this.statusEl.textContent = message;
+                this.statusEl.className = `status-card ${type}`;
+            }
+
+            createWorkletScript() {
+                const script = `
+                    class AudioProcessor extends AudioWorkletProcessor {
+                        constructor() {
+                            super();
+                            this.bufferSize = 4096;
+                            this.buffer = new Float32Array(this.bufferSize);
+                            this.bufferIndex = 0;
+                        }
+
+                        process(inputs, outputs, parameters) {
+                            const input = inputs[0];
+                            if (input.length > 0) {
+                                const inputData = input[0];
+                                
+                                for (let i = 0; i < inputData.length; i++) {
+                                    this.buffer[this.bufferIndex] = inputData[i];
+                                    this.bufferIndex++;
+                                    
+                                    if (this.bufferIndex >= this.bufferSize) {
+                                        this.port.postMessage(Array.from(this.buffer));
+                                        this.bufferIndex = 0;
+                                    }
+                                }
+                            }
+                            return true;
+                        }
+                    }
+
+                    registerProcessor('audio-processor', AudioProcessor);
+                `;
+                
+                const blob = new Blob([script], { type: 'application/javascript' });
+                return URL.createObjectURL(blob);
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            new ASRWebClient();
+        });
+    </script>
+</body>
+</html> 

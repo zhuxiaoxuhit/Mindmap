@@ -1,14 +1,51 @@
-import requests
-import pdfplumber
-from docx import Document
-import re
+import base64
+import csv
+import json
+import mimetypes
 import os
+import re
 import subprocess
+import tempfile
+import zipfile
+from datetime import date
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import pdfplumber
+import requests
+from docx import Document
 
 # --- 配置 ---
-LLM_API_URL = "http://localhost:11434/api/chat"
-LLM_MODEL = "qwen3:4b"  # 替换成你的模型
+MIMO_API_URL = os.getenv("MIMO_API_URL", "https://api.xiaomimimo.com/v1/chat/completions")
+MIMO_API_KEY = os.getenv("MIMO_API_KEY")
+MIMO_TEXT_MODEL = os.getenv("MIMO_TEXT_MODEL", "mimo-v2.5-pro")
+MIMO_MULTIMODAL_MODEL = os.getenv("MIMO_MULTIMODAL_MODEL", "mimo-v2.5")
+MIMO_TIMEOUT = int(os.getenv("MIMO_TIMEOUT", "180"))
+MIMO_SUMMARY_TOKENS = int(os.getenv("MIMO_SUMMARY_TOKENS", "4096"))
+MIMO_EXTRACT_TOKENS = int(os.getenv("MIMO_EXTRACT_TOKENS", "4096"))
+MIMO_STREAM_SUMMARY = os.getenv("MIMO_STREAM_SUMMARY", "true").lower() in {"1", "true", "yes"}
+ASR_TRANSCRIBE_URL = os.getenv("ASR_TRANSCRIBE_URL", "http://127.0.0.1:9553/transcribe")
+ASR_TRANSCRIBE_STREAM_URL = os.getenv("ASR_TRANSCRIBE_STREAM_URL", "http://127.0.0.1:9553/transcribe_stream")
+ASR_TIMEOUT = int(os.getenv("ASR_TIMEOUT", "600"))
+
 GENERATED_FILES_DIR = "static/generated_files"
+
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".amr"}
+VIDEO_EXTENSIONS = {".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"}
+PRESENTATION_EXTENSIONS = {".pptx"}
+SPREADSHEET_EXTENSIONS = {".xlsx", ".csv", ".tsv"}
+
+MARKMAP_SYSTEM_PROMPT = (
+    "你是一位专业的知识管理专家，擅长将复杂的文本内容进行结构化总结，并以层级清晰的 Markdown 格式输出，以便用于生成思维导图。\n\n"
+    "你的任务是：深入理解并总结用户提供的文本的核心内容，然后生成一份符合 Markmap 语法的 Markdown 格式的思维导图。\n\n"
+    "请严格遵守以下要求：\n"
+    "1. 层级清晰: 使用 Markdown 的标题层级（#, ##, ### 等）来表示内容的层级结构，确保逻辑清晰，便于生成结构化的思维导图。\n"
+    "2. 内容精炼: 总结的内容应抓住要点，语言简洁明了。\n"
+    "3. Markmap 兼容: 确保输出的 Markdown 格式能够被 Markmap 工具正确解析和渲染。\n"
+    "4. 只输出内容: 你的输出应该直接是 Markdown 格式的文本内容，不要包含任何额外的解释、引言或总结性的话语。"
+)
+
 
 # --- 文本提取 ---
 def _pdf2text(filepath):
@@ -18,116 +55,491 @@ def _pdf2text(filepath):
         for page in pdf.pages:
             text = page.extract_text() or ""
             alltext += "\n" + text
-    return alltext
+    return alltext.strip()
+
 
 def _docx2text(filepath):
     """从 DOCX 文件提取文本"""
     alltext = ""
     doc = Document(filepath)
     for para in doc.paragraphs:
-        alltext += "\n" + para.text
-    return alltext
+        if para.text:
+            alltext += "\n" + para.text
+    return alltext.strip()
+
 
 def extract_text_from_file(filepath):
-    """根据文件类型提取文本并保存"""
-    filename = os.path.basename(filepath)
-    if filename.lower().endswith(".pdf"):
-        return _pdf2text(filepath)
-    elif filename.lower().endswith(".docx"):
+    """根据文件类型提取或理解内容，作为后续生成思维导图的原始文本。"""
+    ext = os.path.splitext(filepath)[1].lower()
+    if ext == ".pdf":
+        text = _pdf2text(filepath)
+        return text or _describe_pdf_with_fallback(filepath)
+    if ext == ".docx":
         return _docx2text(filepath)
-    elif filename.lower().endswith(".wav"):
-        return "如何炒蛋炒饭：选择合适的米饭——使用隔夜冷饭最佳，避免米饭过湿；准备食材——鸡蛋、葱花、蔬菜、火腿或虾仁等配料切丁备用；热锅冷油——锅烧热后倒入油，避免粘锅；炒蛋——鸡蛋打散后倒入锅中快速翻炒至刚刚凝固；炒饭——加入米饭用铲子压散，确保米饭颗粒分明；加入配料——放入蔬菜、火腿等翻炒均匀；调味——根据口味加入酱油、盐、胡椒粉等调料；翻炒均匀——不断翻动炒饭，使其受热均匀并入味；出锅装盘——炒饭香气扑鼻，颜色丰富，即可享用。"
-    elif filename.lower().endswith(".mp4"):
-        return "如何设置Office Word的自动目录：应用标题样式——选中章节标题，依次应用“标题1”、“标题2”等内置样式；插入目录位置——将光标放在希望插入目录的位置；插入目录——点击“引用”选项卡，选择“目录”下拉菜单，选择一个预设的自动目录样式；更新目录——文档内容修改后，点击目录区域，选择“更新目录”按钮，可选择更新页码或整个目录；自定义目录样式——点击“自定义目录”可调整显示级别、前导符、字>体格式等；使用导航窗格——启用“视图”中的“导航窗格”可查看结构并快速跳转，有助于目录规划；完成设置——保存文档，目录将根据标题结构自动维护。"
-    else:
-        raise ValueError("不支持的文件格式，请上传 PDF 或 DOCX。")
+    if ext in PRESENTATION_EXTENSIONS:
+        return _pptx2text(filepath)
+    if ext in SPREADSHEET_EXTENSIONS:
+        return _spreadsheet2text(filepath)
+    if ext in IMAGE_EXTENSIONS:
+        return _understand_image(filepath)
+    if ext in AUDIO_EXTENSIONS:
+        return _transcribe_media_with_asr(filepath)
+    if ext in VIDEO_EXTENSIONS:
+        return _transcribe_media_with_asr(filepath)
+    raise ValueError("不支持的文件格式，请上传 PDF、DOCX、PPTX、XLSX、CSV、TSV、图片、音频或视频文件。")
+
+
+def extract_text_stream(filepath):
+    """根据文件类型流式提取或理解内容。"""
+    ext = os.path.splitext(filepath)[1].lower()
+    if ext == ".pdf":
+        yield from _pdf2text_stream(filepath)
+        return
+    if ext == ".docx":
+        yield from _docx2text_stream(filepath)
+        return
+    if ext in PRESENTATION_EXTENSIONS:
+        yield from _chunk_text(_pptx2text(filepath))
+        return
+    if ext in SPREADSHEET_EXTENSIONS:
+        yield from _chunk_text(_spreadsheet2text(filepath))
+        return
+    if ext in IMAGE_EXTENSIONS:
+        yield from _understand_image_stream(filepath)
+        return
+    if ext in AUDIO_EXTENSIONS or ext in VIDEO_EXTENSIONS:
+        yield from _transcribe_media_with_asr_stream(filepath)
+        return
+    raise ValueError("不支持的文件格式，请上传 PDF、DOCX、PPTX、XLSX、CSV、TSV、图片、音频或视频文件。")
+
+
+def _pdf2text_stream(filepath):
+    yielded = False
+    with pdfplumber.open(filepath) as pdf:
+        for index, page in enumerate(pdf.pages, start=1):
+            text = (page.extract_text() or "").strip()
+            if text:
+                yielded = True
+                yield f"{text}\n"
+    if not yielded:
+        yield _describe_pdf_with_fallback(filepath)
+
+
+def _docx2text_stream(filepath):
+    doc = Document(filepath)
+    for para in doc.paragraphs:
+        text = para.text.strip()
+        if text:
+            yield f"{text}\n"
+
+
+def _xml_texts(xml_bytes):
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return []
+    return [node.text.strip() for node in root.iter() if node.text and node.text.strip()]
+
+
+def _pptx2text(filepath):
+    slides = []
+    with zipfile.ZipFile(filepath) as archive:
+        slide_names = sorted(
+            [name for name in archive.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", name)],
+            key=lambda name: int(re.search(r"slide(\d+)\.xml$", name).group(1)),
+        )
+        for index, slide_name in enumerate(slide_names, start=1):
+            texts = _xml_texts(archive.read(slide_name))
+            if texts:
+                slides.append(f"第 {index} 页\n" + "\n".join(texts))
+    return "\n\n".join(slides).strip()
+
+
+def _xlsx_shared_strings(archive):
+    if "xl/sharedStrings.xml" not in archive.namelist():
+        return []
+    root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+    strings = []
+    for item in root.iter():
+        if item.tag.endswith("}si") or item.tag == "si":
+            texts = [node.text or "" for node in item.iter() if node.tag.endswith("}t") or node.tag == "t"]
+            strings.append("".join(texts))
+    return strings
+
+
+def _xlsx2text(filepath):
+    sections = []
+    with zipfile.ZipFile(filepath) as archive:
+        shared = _xlsx_shared_strings(archive)
+        sheet_names = sorted(
+            [name for name in archive.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", name)],
+            key=lambda name: int(re.search(r"sheet(\d+)\.xml$", name).group(1)),
+        )
+        for index, sheet_name in enumerate(sheet_names, start=1):
+            root = ET.fromstring(archive.read(sheet_name))
+            rows = []
+            for row in root.iter():
+                if not (row.tag.endswith("}row") or row.tag == "row"):
+                    continue
+                values = []
+                for cell in row:
+                    if not (cell.tag.endswith("}c") or cell.tag == "c"):
+                        continue
+                    cell_type = cell.attrib.get("t")
+                    raw_value = ""
+                    inline_texts = []
+                    for node in cell.iter():
+                        if node.tag.endswith("}v") or node.tag == "v":
+                            raw_value = node.text or ""
+                        if node.tag.endswith("}t") or node.tag == "t":
+                            inline_texts.append(node.text or "")
+                    if cell_type == "s" and raw_value.isdigit():
+                        value = shared[int(raw_value)] if int(raw_value) < len(shared) else raw_value
+                    elif inline_texts:
+                        value = "".join(inline_texts)
+                    else:
+                        value = raw_value
+                    values.append(value.strip())
+                if any(values):
+                    rows.append(" | ".join(values))
+            if rows:
+                sections.append(f"工作表 {index}\n" + "\n".join(rows))
+    return "\n\n".join(sections).strip()
+
+
+def _delimited2text(filepath, delimiter):
+    rows = []
+    with open(filepath, "r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f, delimiter=delimiter)
+        for row in reader:
+            if any(cell.strip() for cell in row):
+                rows.append(" | ".join(cell.strip() for cell in row))
+    return "\n".join(rows)
+
+
+def _spreadsheet2text(filepath):
+    ext = os.path.splitext(filepath)[1].lower()
+    if ext == ".xlsx":
+        return _xlsx2text(filepath)
+    if ext == ".csv":
+        return _delimited2text(filepath, ",")
+    if ext == ".tsv":
+        return _delimited2text(filepath, "\t")
+    raise ValueError("表格仅支持 XLSX、CSV、TSV。")
+
+
+def _chunk_text(text, chunk_size=240):
+    if not text:
+        return
+    for index in range(0, len(text), chunk_size):
+        yield text[index:index + chunk_size]
+
+
+def _describe_pdf_with_fallback(filepath):
+    filename = os.path.basename(filepath)
+    return f"PDF 文件 {filename} 未能提取到可用文本。请确认 PDF 不是扫描件，或先转换为图片后上传。"
+
+
+# --- MiMo API ---
+def _require_mimo_api_key():
+    if not MIMO_API_KEY:
+        raise RuntimeError("未配置 MIMO_API_KEY。请先在环境变量中设置小米 MiMo API Key。")
+
+
+def _mimo_headers():
+    _require_mimo_api_key()
+    return {
+        "api-key": MIMO_API_KEY,
+        "Content-Type": "application/json",
+    }
+
+
+def _base_system_message():
+    return {
+        "role": "system",
+        "content": (
+            "You are MiMo, an AI assistant developed by Xiaomi. "
+            f"Today is date: {date.today().isoformat()}."
+        ),
+    }
+
+
+def _post_mimo_chat(messages, model, max_completion_tokens, stream=False):
+    payload = {
+        "model": model,
+        "messages": messages,
+        "max_completion_tokens": max_completion_tokens,
+        "temperature": 0.3,
+        "top_p": 0.95,
+        "stream": stream,
+    }
+    response = requests.post(
+        MIMO_API_URL,
+        headers=_mimo_headers(),
+        json=payload,
+        stream=stream,
+        timeout=MIMO_TIMEOUT,
+    )
+    response.encoding = "utf-8"
+    response.raise_for_status()
+    return response
+
+
+def _extract_message_content(data):
+    try:
+        message = data["choices"][0]["message"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise RuntimeError(f"MiMo API 返回格式异常: {data}") from exc
+
+    content = message.get("content", "")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "text":
+                parts.append(item.get("text", ""))
+        return "".join(parts)
+    return str(content)
+
+
+def _call_mimo_chat(messages, model, max_completion_tokens):
+    response = _post_mimo_chat(messages, model, max_completion_tokens, stream=False)
+    return _extract_message_content(response.json()).strip()
+
+
+def _iter_mimo_chat_stream(messages, model, max_completion_tokens):
+    response = _post_mimo_chat(messages, model, max_completion_tokens, stream=True)
+    yielded = False
+
+    for raw_line in response.iter_lines(decode_unicode=False):
+        if not raw_line:
+            continue
+
+        line = raw_line.decode("utf-8", errors="replace").strip()
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        if line == "[DONE]":
+            break
+
+        try:
+            chunk = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+        choices = chunk.get("choices") or []
+        if not choices:
+            continue
+
+        delta = choices[0].get("delta") or {}
+        message = choices[0].get("message") or {}
+        content_piece = delta.get("content") or message.get("content") or ""
+        if content_piece:
+            yielded = True
+            yield content_piece
+
+    if not yielded:
+        content = _call_mimo_chat(messages, model, max_completion_tokens)
+        if content:
+            yield content
+
+
+def _data_url(filepath, fallback_mime):
+    mime_type = mimetypes.guess_type(filepath)[0] or fallback_mime
+    with open(filepath, "rb") as f:
+        encoded = base64.b64encode(f.read()).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
+def _understand_image(filepath):
+    messages = _image_messages(filepath)
+    return _call_mimo_chat(messages, MIMO_MULTIMODAL_MODEL, MIMO_EXTRACT_TOKENS)
+
+
+def _understand_image_stream(filepath):
+    messages = _image_messages(filepath)
+    yield from _iter_mimo_chat_stream(messages, MIMO_MULTIMODAL_MODEL, MIMO_EXTRACT_TOKENS)
+
+
+def _image_messages(filepath):
+    prompt = (
+        "请完整识别并描述这张图片中的信息，用中文输出可供后续生成思维导图的结构化文本。"
+        "如果图片包含文字、表格、流程、人物关系、图表或界面，请尽量准确提取关键内容和层级关系。"
+        "只输出识别出的内容，不要输出 Markdown 标题。"
+    )
+    return [
+        _base_system_message(),
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": _data_url(filepath, "image/png")}},
+                {"type": "text", "text": prompt},
+            ],
+        },
+    ]
+
+
+def _convert_media_to_wav(filepath, output_path):
+    try:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                filepath,
+                "-vn",
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                "-c:a",
+                "pcm_s16le",
+                output_path,
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except FileNotFoundError:
+        raise RuntimeError("`ffmpeg` 命令未找到。处理音频/视频前请先安装 ffmpeg。")
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(f"ffmpeg 转换音频失败: {exc.stderr}")
+
+
+def _transcribe_media_with_asr(filepath):
+    with tempfile.TemporaryDirectory() as temp_dir:
+        audio_path = os.path.join(temp_dir, f"{Path(filepath).stem}.wav")
+        _convert_media_to_wav(filepath, audio_path)
+
+        session = requests.Session()
+        session.trust_env = False
+        response = session.post(
+            ASR_TRANSCRIBE_URL,
+            json={"path": os.path.abspath(audio_path)},
+            timeout=ASR_TIMEOUT,
+        )
+        response.encoding = "utf-8"
+        try:
+            response.raise_for_status()
+        except requests.exceptions.HTTPError as exc:
+            raise RuntimeError(f"ASR 服务调用失败: {response.status_code} {response.text}") from exc
+        data = response.json()
+        if data.get("error"):
+            raise RuntimeError(data["error"])
+
+        text = (data.get("text_with_punctuation") or data.get("text") or "").strip()
+        if not text:
+            raise RuntimeError("ASR 未识别到可用文本。")
+        return _format_text_by_sentence(text)
+
+
+def _transcribe_media_with_asr_stream(filepath):
+    with tempfile.TemporaryDirectory() as temp_dir:
+        audio_path = os.path.join(temp_dir, f"{Path(filepath).stem}.wav")
+        _convert_media_to_wav(filepath, audio_path)
+
+        session = requests.Session()
+        session.trust_env = False
+        response = session.post(
+            ASR_TRANSCRIBE_STREAM_URL,
+            json={"path": os.path.abspath(audio_path)},
+            timeout=ASR_TIMEOUT,
+            stream=True,
+        )
+        response.encoding = "utf-8"
+        try:
+            response.raise_for_status()
+        except requests.exceptions.HTTPError as exc:
+            raise RuntimeError(f"ASR 流式服务调用失败: {response.status_code} {response.text}") from exc
+
+        yielded = False
+        for line in response.iter_lines(decode_unicode=True):
+            if not line:
+                continue
+            yielded = True
+            yield _format_text_by_sentence(line) + "\n"
+
+        if not yielded:
+            raise RuntimeError("ASR 未识别到可用文本。")
+
+
+def _format_text_by_sentence(text):
+    text = re.sub(r"\s+", "", text.strip())
+    if not text:
+        return text
+    return re.sub(r"([。！？])", r"\1\n", text).strip()
+
 
 # --- LLM 与 Markmap 处理 ---
 def summarize_text_stream(text):
     """
-    流式请求 LLM API 并返回内容块(generator)。
+    流式请求 MiMo 文本模型并返回 Markdown 内容块(generator)。
     """
-    #messages = [
-    #    {"role": "system", "content": "你是一个出色的内容总结人员，能够将收到的文本内容进行总结，并以markdown的格式进行返回，并且只返回Markdown格式的总结，不说其余任何废话。"},
-    #    {"role": "user", "content": f"请总结以下内容，并给出markdown格式的总结：\n\n{text}"},
-    #]
     messages = [
-        {"role": "system", "content": "你是一位专业的知识管理专家，擅长将复杂的文本内容进行结构化总结，并以层级清晰的 Markdown 格式输出，以便用于生成思维导图。\n\n>你的任务是：深入理解并总结用户提供的文本的核心内容，然后生成一份符合 Markmap 语法的 Markdown 格式的思维导图。\n\n请严格遵守以下要求：\n1. **层级清晰**: 使用 Markdown 的标题层级（#, ##, ### 等）来表示内容的层级结构，确保逻辑清晰，便于生成结构化的思维导图。\n2. **内容精炼**: 总结的内容应抓住要点，语言简洁明了。\n3. **Markmap 兼>容**: 确保输出的 Markdown 格式能够被 Markmap 工具正确解析和渲染。\n4. **只输出内容**: 你的输出应该直接是 Markdown 格式的文本内容，不要包含任何额外的解释、引言或总结性的话语。"},
-        {"role": "user", "content": f"请根据你的角色和任务要求，对以下文本进行总结，并生成可用于 Markmap 的 Markdown 思维导图：\n\n---\n\n{text}"}
+        {"role": "system", "content": MARKMAP_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": f"请根据你的角色和任务要求，对以下文本进行总结，并生成可用于 Markmap 的 Markdown 思维导图：\n\n---\n\n{text}",
+        },
     ]
 
     try:
-        response = requests.post(
-            LLM_API_URL,
-            json={
-                "model": LLM_MODEL,
-                "messages": messages,
-                "options": {
-                    "num_ctx": 40960
-                },
-                "stream": True  # 开启流式响应
-            },
-            stream=True
-        )
-        response.raise_for_status() # 如果请求失败(如404, 500)则抛出异常
-
-        full_summary = ""
-        for line in response.iter_lines():
-            if line:
-                import json
-                try:
-                    chunk = json.loads(line.decode('utf-8'))
-                    content_piece = chunk.get("message", {}).get("content", "")
-                    if content_piece:
-                        full_summary += content_piece
-                        yield content_piece # 产生内容块
-                except json.JSONDecodeError:
-                    continue # 忽略无法解析的行
-        return full_summary # 返回完整内容供后续处理
+        if MIMO_STREAM_SUMMARY:
+            yield from _iter_mimo_chat_stream(messages, MIMO_TEXT_MODEL, MIMO_SUMMARY_TOKENS)
+        else:
+            content = _call_mimo_chat(messages, MIMO_TEXT_MODEL, MIMO_SUMMARY_TOKENS)
+            if content:
+                yield content
     except requests.exceptions.RequestException as e:
-        print(f"Error calling LLM API: {e}")
-        yield f"无法连接到LLM服务: {e}"
+        print(f"Error calling MiMo API: {e}")
+        raise RuntimeError(f"无法连接到 MiMo LLM 服务: {e}") from e
+    except Exception as e:
+        print(f"Error processing MiMo response: {e}")
+        raise RuntimeError(f"MiMo LLM 处理失败: {e}") from e
+
+
+def _clean_markdown(markdown_content):
+    cleaned_md = re.sub(r"<think>.*?</think>", "", markdown_content, flags=re.DOTALL)
+    cleaned_md = cleaned_md.strip()
+    cleaned_md = re.sub(r"^```(?:markdown|md)?\s*", "", cleaned_md, flags=re.IGNORECASE)
+    cleaned_md = re.sub(r"\s*```$", "", cleaned_md)
+    return cleaned_md.strip()
+
 
 def generate_mindmap_from_markdown(markdown_content, uid):
     """
     将 Markdown 保存并使用 markmap 转换为 HTML 思维导图。
     """
-    # 清理模型可能返回的额外标记
-    cleaned_md = re.sub(r'<think>.*?</think>', '', markdown_content, flags=re.DOTALL)
-    
-    # 定义文件路径
+    cleaned_md = _clean_markdown(markdown_content)
+
     user_dir = os.path.join(GENERATED_FILES_DIR, uid)
     os.makedirs(user_dir, exist_ok=True)
     md_path = os.path.join(user_dir, "summary.md")
     html_path = os.path.join(user_dir, "mindmap.html")
 
-    # 保存 Markdown 文件
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(cleaned_md)
 
-    # 调用 markmap-cli
     try:
         result = subprocess.run(
-            ['markmap', '-o', html_path, md_path],
-            capture_output=True, text=True, check=True
+            ["markmap", "--no-open", "-o", html_path, md_path],
+            capture_output=True,
+            text=True,
+            check=True,
         )
         print("Markmap generation successful:", result.stdout)
-        # === 新增：插入白色背景样式 ===
         try:
-            with open(html_path, 'r', encoding='utf-8') as f:
+            with open(html_path, "r", encoding="utf-8") as f:
                 html = f.read()
-            # 在<head>后插入样式
-            style_tag = '<style>body { background: #fff !important; }</style>'
-            if '<head>' in html:
-                html = html.replace('<head>', f'<head>\n    {style_tag}', 1)
+            style_tag = "<style>body { background: #fff !important; }</style>"
+            if "<head>" in html:
+                html = html.replace("<head>", f"<head>\n    {style_tag}", 1)
             else:
-                # 万一没有<head>，加在<body>前
                 html = style_tag + html
-            with open(html_path, 'w', encoding='utf-8') as f:
+            with open(html_path, "w", encoding="utf-8") as f:
                 f.write(html)
         except Exception as e:
             print(f"[Warning] 插入白色背景样式失败: {e}")
-        # === END ===
         return f"{uid}/mindmap.html"
     except FileNotFoundError:
         raise RuntimeError("`markmap` 命令未找到。请确保已通过 `npm install -g markmap-cli` 安装。")
