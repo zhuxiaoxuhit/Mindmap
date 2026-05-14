@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+    <style>body { background: #fff !important; }</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/index.js"></script><script>((r) => {
+          setTimeout(r);
+        })(() => {
+  const { markmap, mm } = window;
+  const toolbar = new markmap.Toolbar();
+  toolbar.attach(mm);
+  const el = toolbar.render();
+  el.setAttribute("style", "position:absolute;bottom:20px;right:20px");
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"2026&#x5e74;&#x5168;&#x56fd;&#x5de5;&#x7a0b;&#x7ba1;&#x7406;&#x4e13;&#x4e1a;&#x5b66;&#x4f4d;&#x7814;&#x7a76;&#x751f;&#x6559;&#x80b2;&#x8bba;&#x575b;&#x66a8;&#x534e;&#x5317;&#x9ad8;&#x6821;MEM&#x9879;&#x76ee;&#x5de1;&#x5c55;","children":[{"content":"&#x6d3b;&#x52a8;&#x6982;&#x8ff0;","children":[{"content":"&#x6307;&#x5bfc;&#x5355;&#x4f4d;&#xff1a;&#x5168;&#x56fd;&#x5de5;&#x7a0b;&#x7ba1;&#x7406;&#x4e13;&#x4e1a;&#x5b66;&#x4f4d;&#x7814;&#x7a76;&#x751f;&#x6559;&#x80b2;&#x6307;&#x5bfc;&#x59d4;&#x5458;&#x4f1a;","children":[],"payload":{"tag":"li","lines":"3,4"}},{"content":"&#x4e3b;&#x529e;&#x5355;&#x4f4d;&#xff1a;&#x5317;&#x4eac;&#x822a;&#x7a7a;&#x822a;&#x5929;&#x5927;&#x5b66;&#x7ecf;&#x6d4e;&#x7ba1;&#x7406;&#x5b66;&#x9662;","children":[],"payload":{"tag":"li","lines":"4,5"}},{"content":"&#x6027;&#x8d28;&#xff1a;&#x5b98;&#x65b9;&#x89c4;&#x683c;&#x6700;&#x9ad8;&#x3001;&#x8d44;&#x6e90;&#x6700;&#x96c6;&#x4e2d;&#x7684;&#x5e74;&#x5ea6;&#x76db;&#x4f1a;","children":[],"payload":{"tag":"li","lines":"5,7"}}],"payload":{"tag":"h2","lines":"2,3"}},{"content":"&#x6d3b;&#x52a8;&#x4fe1;&#x606f;","children":[{"content":"&#x65f6;&#x95f4;","children":[{"content":"2026&#x5e74;5&#x6708;24&#x65e5;&#xff08;&#x661f;&#x671f;&#x65e5;&#xff09;","children":[],"payload":{"tag":"li","lines":"9,10"}}],"payload":{"tag":"h3","lines":"8,9"}},{"content":"&#x5730;&#x70b9;","children":[{"content":"&#x5317;&#x4eac;&#x822a;&#x7a7a;&#x822a;&#x5929;&#x5927;&#x5b66;&#xff08;&#x5b66;&#x9662;&#x8def;&#x6821;&#x533a;&#xff09;","children":[],"payload":{"tag":"li","lines":"11,12"}}],"payload":{"tag":"h3","lines":"10,11"}},{"content":"&#x53c2;&#x4f1a;&#x5bf9;&#x8c61;","children":[{"content":"2027&#x7ea7;MEM&#x8003;&#x751f;","children":[],"payload":{"tag":"li","lines":"13,14"}},{"content":"MEM&#x5728;&#x6821;&#x751f;","children":[],"payload":{"tag":"li","lines":"14,16"}}],"payload":{"tag":"h3","lines":"12,13"}}],"payload":{"tag":"h2","lines":"7,8"}},{"content":"&#x62a5;&#x540d;&#x65b9;&#x5f0f;","children":[{"content":"&#x626b;&#x7801;&#x62a5;&#x540d;&#xff0c;&#x622a;&#x6b62;2026&#x5e74;5&#x6708;20&#x65e5;8:00&#x524d;","children":[],"payload":{"tag":"li","lines":"17,19"}}],"payload":{"tag":"h2","lines":"16,17"}},{"content":"&#x6d3b;&#x52a8;&#x4eae;&#x70b9;","children":[{"content":"&#x5b98;&#x65b9;&#x6743;&#x5a01;&#x80cc;&#x4e66;","children":[{"content":"&#x6559;&#x6307;&#x59d4;&#x4e13;&#x5bb6;&#x6743;&#x5a01;&#x89e3;&#x8bfb;&#x653f;&#x7b56;","children":[],"payload":{"tag":"li","lines":"21,22"}},{"content":"&#x91cd;&#x70b9;&#x4ecb;&#x7ecd;MEM&#x5b66;&#x4f4d;&#x7533;&#x8bf7;&#x8981;&#x6c42;&#x4e0e;&#x57f9;&#x517b;&#x7406;&#x5ff5;","children":[],"payload":{"tag":"li","lines":"22,23"}}],"payload":{"tag":"h3","lines":"20,21"}},{"content":"&#x591a;&#x65b9;&#x8054;&#x52a8;&#x8d4b;&#x80fd;","children":[{"content":"&#x6559;&#x6307;&#x59d4;&#x3001;&#x9662;&#x6821;&#x3001;&#x4f01;&#x4e1a;&#x3001;&#x6821;&#x53cb;&#x8054;&#x52a8;","children":[],"payload":{"tag":"li","lines":"24,25"}},{"content":"&#x8986;&#x76d6;&#x653f;&#x7b56;&#x3001;&#x62e9;&#x6821;&#x3001;&#x62a5;&#x8003;&#x3001;&#x57f9;&#x517b;&#x3001;&#x6bd5;&#x4e1a;&#x3001;&#x804c;&#x4e1a;&#x53d1;&#x5c55;&#x5168;&#x6d41;&#x7a0b;","children":[],"payload":{"tag":"li","lines":"25,26"}}],"payload":{"tag":"h3","lines":"23,24"}},{"content":"&#x540d;&#x6821;&#x96c6;&#x4e2d;&#x5bf9;&#x63a5;","children":[{"content":"&#x534e;&#x5317;&#x91cd;&#x70b9;&#x9ad8;&#x6821;&#x96c6;&#x4e2d;&#x53c2;&#x5c55;","children":[],"payload":{"tag":"li","lines":"27,28"}},{"content":"&#x63d0;&#x4f9b;&#x4e00;&#x5bf9;&#x4e00;&#x54a8;&#x8be2;&#x4e0e;&#x4e2a;&#x6027;&#x5316;&#x5efa;&#x8bae;","children":[],"payload":{"tag":"li","lines":"28,30"}}],"payload":{"tag":"h3","lines":"26,27"}}],"payload":{"tag":"h2","lines":"19,20"}},{"content":"&#x53c2;&#x4f1a;&#x9662;&#x6821;","children":[{"content":"&#x6e05;&#x534e;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"31,32"}},{"content":"&#x5317;&#x4eac;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"32,33"}},{"content":"&#x5317;&#x4eac;&#x822a;&#x7a7a;&#x822a;&#x5929;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"33,34"}},{"content":"&#x5317;&#x4eac;&#x7406;&#x5de5;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"34,35"}},{"content":"&#x5317;&#x4eac;&#x4ea4;&#x901a;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"35,36"}},{"content":"&#x5317;&#x4eac;&#x90ae;&#x7535;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"36,37"}},{"content":"&#x4e2d;&#x592e;&#x8d22;&#x7ecf;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"37,38"}},{"content":"&#x4e2d;&#x56fd;&#x79d1;&#x5b66;&#x9662;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"38,39"}},{"content":"&#x4e2d;&#x56fd;&#x77ff;&#x4e1a;&#x5927;&#x5b66;&#xff08;&#x5317;&#x4eac;&#xff09;","children":[],"payload":{"tag":"li","lines":"39,40"}},{"content":"&#x5929;&#x6d25;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"40,41"}},{"content":"&#x54c8;&#x5c14;&#x6ee8;&#x5de5;&#x4e1a;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"41,42"}},{"content":"&#x5c71;&#x4e1c;&#x5927;&#x5b66;","children":[],"payload":{"tag":"li","lines":"42,43"}},{"content":"&#x7b49;&#xff08;&#x6301;&#x7eed;&#x66f4;&#x65b0;&#xff09;","children":[],"payload":{"tag":"li","lines":"43,45"}}],"payload":{"tag":"h2","lines":"30,31"}},{"content":"&#x5f80;&#x5c4a;&#x56de;&#x987e;","children":[{"content":"&#x8bba;&#x575b;&#x5df2;&#x6210;&#x529f;&#x4e3e;&#x529e;&#x591a;&#x5c4a;","children":[],"payload":{"tag":"li","lines":"46,47"}},{"content":"&#x670d;&#x52a1;&#x6570;&#x5343;&#x540d;&#x8003;&#x751f;&#xff0c;&#x83b7;&#x5f97;&#x5e7f;&#x6cdb;&#x8d5e;&#x8a89;","children":[],"payload":{"tag":"li","lines":"47,49"}}],"payload":{"tag":"h2","lines":"45,46"}},{"content":"&#x8054;&#x7cfb;&#x65b9;&#x5f0f;","children":[{"content":"&#x5fae;&#x4fe1;&#x516c;&#x4f17;&#x53f7;&#xff1a;&#x6e05;&#x534e;MEM&#x6559;&#x80b2;&#x4e2d;&#x5fc3;","children":[],"payload":{"tag":"li","lines":"50,51"}},{"content":"QQ&#x7fa4;&#xff1a;&#x6e05;&#x534e;MEM&#x5907;&#x8003;&#x7fa4;","children":[],"payload":{"tag":"li","lines":"51,52"}},{"content":"&#x62db;&#x751f;&#x54a8;&#x8be2;&#x7535;&#x8bdd;&#xff1a;010-62794538&#x3001;010-62781355","children":[],"payload":{"tag":"li","lines":"52,53"}},{"content":"&#x5b98;&#x65b9;&#x7f51;&#x7ad9;&#xff1a;www.imem.tsinghua.edu.cn","children":[],"payload":{"tag":"li","lines":"53,54"}},{"content":"&#x62db;&#x751f;&#x90ae;&#x7bb1;&#xff1a;thumem@tsinghua.edu.cn","children":[],"payload":{"tag":"li","lines":"54,55"}},{"content":"&#x4e2d;&#x5fc3;&#x5730;&#x5740;&#xff1a;&#x5317;&#x4eac;&#x5e02;&#x6d77;&#x6dc0;&#x533a;&#x6e05;&#x534e;&#x5927;&#x5b66;&#x821c;&#x5fb7;&#x697c;&#x5317;126","children":[],"payload":{"tag":"li","lines":"55,56"}}],"payload":{"tag":"h2","lines":"49,50"}}],"payload":{"tag":"h1","lines":"0,1"}},null)</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mindmap Agent</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='2026051214') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='2026051415') }}">
 </head>
 <body>
     <svg class="icon-sprite" aria-hidden="true">
@@ -82,14 +82,14 @@
                         <span>Mindmap Agent</span>
                     </button>
                     <h1 id="hero-title">将万卷书，种成一棵思维之树</h1>
-                    <p id="hero-copy" class="hero-copy">支持 PDF、DOCX、图片、音频、视频、微信公众号链接，也可以直接粘贴文本。系统会自动完成识别、总结和脑图生成。</p>
+                    <p id="hero-copy" class="hero-copy">支持 PDF、DOCX、TXT、图片、音频、视频、微信公众号链接，也可以直接粘贴文本。系统会自动完成识别、总结和脑图生成。</p>
 
                     <form id="upload-form" class="input-console">
                         <input type="hidden" name="input_mode" id="input-mode" value="home">
                         <textarea id="manual-text" name="manual_text" placeholder="在这里手动输入、粘贴文本，或只粘贴一个微信公众号文章链接..."></textarea>
                         <div class="input-actions">
                             <label class="file-picker" aria-label="选择文件">
-                                <input type="file" name="file" id="file-input" accept=".pdf,.docx,image/*,audio/*,video/*">
+                                <input type="file" name="file" id="file-input" accept=".pdf,.docx,.txt,text/plain,image/*,audio/*,video/*">
                                 <span class="file-picker-icon">↑</span>
                                 <span id="file-name">选择文件</span>
                             </label>
@@ -100,6 +100,7 @@
                     <div class="format-row">
                         <span>PDF</span>
                         <span>DOCX</span>
+                        <span>TXT</span>
                         <span>图片</span>
                         <span>音频</span>
                         <span>视频</span>
@@ -243,6 +244,6 @@
         <button id="close-fullscreen-btn" class="close-fullscreen-btn" type="button">退出全屏</button>
         <iframe id="fullscreen-mindmap-frame" src="about:blank" title="Fullscreen Mindmap"></iframe>
     </div>
-    <script src="{{ url_for('static', filename='js/main.js', v='2026051410') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js', v='2026051415') }}"></script>
 </body>
 </html>

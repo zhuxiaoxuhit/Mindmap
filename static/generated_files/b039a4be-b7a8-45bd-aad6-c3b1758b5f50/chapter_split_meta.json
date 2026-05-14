@@ -1,0 +1,33 @@
+{
+  "split_by": "markdown_h2",
+  "chapters": [
+    {
+      "index": 1,
+      "title": "1 引言"
+    },
+    {
+      "index": 2,
+      "title": "2 需求分析"
+    },
+    {
+      "index": 3,
+      "title": "3 解决方案设计"
+    },
+    {
+      "index": 4,
+      "title": "4 项目可行性分析"
+    },
+    {
+      "index": 5,
+      "title": "5 我对工程管理的理解"
+    },
+    {
+      "index": 6,
+      "title": "6 参考文献"
+    },
+    {
+      "index": 7,
+      "title": "7 附录"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+    
+    <style>
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #fff !important; }
+      #mindmap { width: 100vw !important; height: 100vh !important; }
+    </style>
+    <script>
+      function fitMarkmapSoon() {
+        setTimeout(function() {
+          try {
+            if (window.mm && typeof window.mm.fit === 'function') window.mm.fit();
+          } catch (error) {}
+        }, 120);
+      }
+      window.addEventListener('load', fitMarkmapSoon);
+      window.addEventListener('resize', fitMarkmapSoon);
+    </script>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script><script src="https://unpkg.com/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://unpkg.com/markmap-toolbar@0.18.12/dist/index.js"></script><script>((r) => {
+          setTimeout(r);
+        })(() => {
+  const { markmap, mm } = window;
+  const toolbar = new markmap.Toolbar();
+  toolbar.attach(mm);
+  const el = toolbar.render();
+  el.setAttribute("style", "position:absolute;bottom:20px;right:20px");
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"&#x56db;&#x3001;&#x53d1;&#x5e03;&#x4efb;&#x52a1;","children":[{"content":"&#x521d;&#x59cb;&#x5316;&#x955c;&#x50cf;&#x4ed3;&#x5e93;","children":[],"payload":{"tag":"h2","lines":"1,2"}},{"content":"&#x586b;&#x5199;&#x4efb;&#x52a1;&#x9700;&#x6c42;","children":[],"payload":{"tag":"h2","lines":"2,3"}},{"content":"&#x53d1;&#x5e03;&#x4efb;&#x52a1;","children":[],"payload":{"tag":"h2","lines":"3,4"}}],"payload":{"tag":"h1","lines":"0,1"}},null)</script>
+</body>
+</html>

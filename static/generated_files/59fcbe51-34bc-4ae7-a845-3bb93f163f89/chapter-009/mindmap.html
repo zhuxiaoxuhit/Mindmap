@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+    
+    <style>
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #fff !important; }
+      #mindmap { width: 100vw !important; height: 100vh !important; }
+    </style>
+    <script>
+      function fitMarkmapSoon() {
+        setTimeout(function() {
+          try {
+            if (window.mm && typeof window.mm.fit === 'function') window.mm.fit();
+          } catch (error) {}
+        }, 120);
+      }
+      window.addEventListener('load', fitMarkmapSoon);
+      window.addEventListener('resize', fitMarkmapSoon);
+    </script>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/index.js"></script><script>((r) => {
+          setTimeout(r);
+        })(() => {
+  const { markmap, mm } = window;
+  const toolbar = new markmap.Toolbar();
+  toolbar.attach(mm);
+  const el = toolbar.render();
+  el.setAttribute("style", "position:absolute;bottom:20px;right:20px");
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"&#x4e00;&#x3001;&#x690d;&#x7269;&#x6c34;&#x5206;&#x751f;&#x7406;","children":[{"content":"1. &#x6c34;&#x5728;&#x690d;&#x7269;&#x751f;&#x547d;&#x6d3b;&#x52a8;&#x4e2d;&#x7684;&#x91cd;&#x8981;&#x6027;","children":[{"content":"&#x6c34;&#x5728;&#x690d;&#x7269;&#x751f;&#x547d;&#x4e2d;&#x7684;&#x57fa;&#x7840;&#x4f5c;&#x7528;","children":[],"payload":{"tag":"h3","lines":"2,3"}}],"payload":{"tag":"h2","lines":"1,2"}},{"content":"2. &#x690d;&#x7269;&#x7ec6;&#x80de;&#x7684;&#x6c34;&#x5206;&#x5173;&#x7cfb;","children":[{"content":"&#x6c34;&#x52bf;&#x7684;&#x6982;&#x5ff5;","children":[],"payload":{"tag":"h3","lines":"4,5"}},{"content":"&#x6c34;&#x52bf;&#x7684;&#x751f;&#x7406;&#x610f;&#x4e49;","children":[],"payload":{"tag":"h3","lines":"5,6"}},{"content":"&#x5438;&#x6c34;&#x7684;&#x52a8;&#x529b;","children":[],"payload":{"tag":"h3","lines":"6,7"}},{"content":"&#x5438;&#x6c34;&#x7684;&#x65b9;&#x5f0f;","children":[],"payload":{"tag":"h3","lines":"7,8"}},{"content":"&#x5438;&#x6c34;&#x7684;&#x673a;&#x7406;","children":[],"payload":{"tag":"h3","lines":"8,9"}}],"payload":{"tag":"h2","lines":"3,4"}},{"content":"3. &#x690d;&#x7269;&#x6c34;&#x52bf;&#x7684;&#x6d4b;&#x5b9a;","children":[{"content":"&#x6d4b;&#x5b9a;&#x65b9;&#x6cd5;","children":[],"payload":{"tag":"h3","lines":"10,11"}}],"payload":{"tag":"h2","lines":"9,10"}},{"content":"4. &#x690d;&#x7269;&#x7684;&#x6c34;&#x5206;&#x5438;&#x6536;&#x548c;&#x8fd0;&#x8f93;","children":[{"content":"&#x6c34;&#x5206;&#x5438;&#x6536;&#x8fc7;&#x7a0b;","children":[],"payload":{"tag":"h3","lines":"12,13"}},{"content":"&#x6c34;&#x5206;&#x8fd0;&#x8f93;&#x673a;&#x5236;","children":[],"payload":{"tag":"h3","lines":"13,14"}}],"payload":{"tag":"h2","lines":"11,12"}},{"content":"5. &#x6c34;&#x5206;&#x7684;&#x6563;&#x5931;&#x2014;&#x84b8;&#x817e;&#x4f5c;&#x7528;","children":[{"content":"&#x84b8;&#x817e;&#x4f5c;&#x7528;&#x8fc7;&#x7a0b;","children":[],"payload":{"tag":"h3","lines":"15,16"}},{"content":"&#x84b8;&#x817e;&#x4f5c;&#x7528;&#x673a;&#x5236;","children":[],"payload":{"tag":"h3","lines":"16,17"}}],"payload":{"tag":"h2","lines":"14,15"}}],"payload":{"tag":"h1","lines":"0,1"}},null)</script>
+</body>
+</html>

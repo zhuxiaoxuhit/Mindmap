@@ -62,13 +62,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputModes = {
         home: {
             title: '将万卷书，种成一棵思维之树',
-            copy: '支持 PDF、DOCX、图片、音频、视频、微信公众号链接，也可以直接粘贴文本。系统会自动完成识别、总结和脑图生成。',
+            copy: '支持 PDF、DOCX、TXT、图片、音频、视频、微信公众号链接，也可以直接粘贴文本。系统会自动完成识别、总结和脑图生成。',
             textarea: true,
             file: true,
-            accept: '.pdf,.docx,image/*,audio/*,video/*',
+            accept: '.pdf,.docx,.txt,text/plain,image/*,audio/*,video/*',
             placeholder: '在这里手动输入、粘贴文本，或只粘贴一个微信公众号文章链接...',
             fileLabel: '选择文件',
-            tags: ['PDF', 'DOCX', 'PPTX', 'XLSX', 'CSV', 'TSV', '图片文件', '音视频文件', '网页/公众号链接', '长文本']
+            tags: ['PDF', 'DOCX', 'TXT', 'PPTX', 'XLSX', 'CSV', 'TSV', '图片文件', '音视频文件', '网页/公众号链接', '长文本']
         },
         pdf: {
             title: 'PDF 转思维导图',
@@ -81,21 +81,21 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         doc: {
             title: '文档转思维导图',
-            copy: '上传 Word 文档，将章节、段落和关键信息整理成结构化导图。',
+            copy: '上传 Word 或 TXT 文本文档，将章节、段落和关键信息整理成结构化导图。',
             textarea: false,
             file: true,
-            accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            fileLabel: '上传 DOCX 文档',
-            tags: ['支持格式：DOCX']
+            accept: '.docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain',
+            fileLabel: '上传 DOCX/TXT 文档',
+            tags: ['支持格式：DOCX', 'TXT']
         },
         ebook: {
             title: '超长书籍分章节转思维导图',
-            copy: '上传 PDF 或 DOCX 超长书籍，系统会先识别章节，再按章节分块生成多个 Markdown 和思维导图。',
+            copy: '上传 PDF、DOCX 或 TXT 超长书籍，系统会先识别章节，再按章节分块生成多个 Markdown 和思维导图。',
             textarea: false,
             file: true,
-            accept: '.pdf,.docx',
+            accept: '.pdf,.docx,.txt,text/plain',
             fileLabel: '上传超长书籍',
-            tags: ['支持格式：PDF', 'DOCX', '按章节生成多个脑图']
+            tags: ['支持格式：PDF', 'DOCX', 'TXT', '按章节生成多个脑图']
         },
         paper: {
             title: '研究论文转思维导图',
@@ -257,7 +257,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function addStep(message) {
         const li = document.createElement('li');
-        li.textContent = message;
+        const wechatPrefix = '用户粘贴微信公众号链接 ';
+        if (String(message).startsWith(wechatPrefix)) {
+            li.append(document.createTextNode(wechatPrefix));
+            const badge = document.createElement('span');
+            badge.className = 'step-highlight';
+            badge.textContent = String(message).slice(wechatPrefix.length);
+            li.appendChild(badge);
+        } else {
+            li.textContent = message;
+        }
         stepList.appendChild(li);
     }
 
@@ -494,6 +503,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         <span class="panel-state">章节 ${index}</span>
                     </div>
                     <div class="panel-actions">
+                        <button type="button" data-action="copy-map">复制</button>
+                        <button type="button" data-action="save-map">保存图片</button>
+                        <button type="button" data-action="fullscreen-map">全屏脑图</button>
                         <a class="button-link" href="#" target="_blank" rel="noopener" data-action="open-map">打开</a>
                     </div>
                 </div>
@@ -503,8 +515,8 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         `;
 
-        timeline.insertBefore(mdPanel, streamIndicator);
-        timeline.insertBefore(mapPanel, streamIndicator);
+        timeline.insertBefore(mdPanel, panelLink);
+        timeline.insertBefore(mapPanel, panelLink);
 
         const textarea = mdPanel.querySelector('textarea');
         mdPanel.querySelector('[data-action="copy-md"]').addEventListener('click', () => copyText(textarea.value, `${title} Markdown`));
@@ -520,17 +532,20 @@ document.addEventListener('DOMContentLoaded', function() {
             iframe: mapPanel.querySelector('iframe'),
             openLink: mapPanel.querySelector('[data-action="open-map"]')
         };
+        mapPanel.querySelector('[data-action="copy-map"]').addEventListener('click', () => copyMindmapImage(panels.iframe, `${title} 思维导图`));
+        mapPanel.querySelector('[data-action="save-map"]').addEventListener('click', () => saveMindmapImage(panels.iframe, `chapter-${String(index).padStart(3, '0')}`));
+        mapPanel.querySelector('[data-action="fullscreen-map"]').addEventListener('click', () => openMindmapFullscreen(panels.iframe.src));
         chapterPanels.set(index, panels);
         return panels;
     }
 
-    function getMindmapSvgElement() {
-        const doc = mindmapFrame.contentDocument || mindmapFrame.contentWindow?.document;
+    function getMindmapSvgElement(frame = mindmapFrame) {
+        const doc = frame.contentDocument || frame.contentWindow?.document;
         return doc?.querySelector('svg');
     }
 
-    function serializeMindmapSvg() {
-        const svg = getMindmapSvgElement();
+    function serializeMindmapSvg(frame = mindmapFrame) {
+        const svg = getMindmapSvgElement(frame);
         if (!svg) throw new Error('思维导图尚未加载完成');
         const clonedSvg = svg.cloneNode(true);
         const box = svg.getBBox ? svg.getBBox() : svg.getBoundingClientRect();
@@ -548,8 +563,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return new XMLSerializer().serializeToString(clonedSvg);
     }
 
-    async function renderMindmapPngBlob() {
-        const svgText = serializeMindmapSvg();
+    async function renderMindmapPngBlob(frame = mindmapFrame) {
+        const svgText = serializeMindmapSvg(frame);
         const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(svgBlob);
         try {
@@ -575,6 +590,49 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    async function copyMindmapImage(frame = mindmapFrame, label = '思维导图') {
+        try {
+            const pngBlob = await renderMindmapPngBlob(frame);
+            if (navigator.clipboard?.write && window.ClipboardItem) {
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+                addStep(`${label}图片已复制`);
+                return;
+            }
+            await copyText(serializeMindmapSvg(frame), `${label} SVG`);
+        } catch (error) {
+            addStep(`${label}复制失败：${error.message}`);
+        }
+    }
+
+    async function saveMindmapImage(frame = mindmapFrame, filenamePrefix = null) {
+        try {
+            try {
+                const pngBlob = await renderMindmapPngBlob(frame);
+                downloadBlob(pngBlob, filenamePrefix ? `${filenamePrefix}.png` : defaultFilename('png'), 'image/png');
+                addStep('思维导图已保存为 PNG 图片');
+            } catch (pngError) {
+                const svgText = serializeMindmapSvg(frame);
+                downloadBlob(svgText, filenamePrefix ? `${filenamePrefix}.svg` : defaultFilename('svg'), 'image/svg+xml;charset=utf-8');
+                addStep(`PNG 导出失败，已保存为 SVG 图片：${pngError.message}`);
+            }
+        } catch (error) {
+            addStep(`思维导图保存失败：${error.message}`);
+        }
+    }
+
+    function openMindmapFullscreen(source) {
+        if (!source || source === 'about:blank') {
+            addStep('思维导图尚未生成，无法全屏');
+            return;
+        }
+        fullscreenMindmapFrame.src = `${source}${source.includes('?') ? '&' : '?'}fullscreen=${Date.now()}`;
+        mindmapFullscreen.classList.remove('hidden');
+        document.body.classList.add('fullscreen-open');
+        if (mindmapFullscreen.requestFullscreen) {
+            mindmapFullscreen.requestFullscreen().catch(() => {});
+        }
+    }
+
     function historyIconId(file) {
         const filename = (file.original_filename || '').toLowerCase();
         const sourceType = file.source_type || '';
@@ -587,7 +645,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (sourceType === 'audio') return 'icon-audio';
         if (sourceType === 'video') return 'icon-video';
         if (ext === 'pdf') return 'icon-pdf';
-        if (ext === 'docx') return 'icon-doc';
+        if (['docx', 'txt'].includes(ext)) return 'icon-doc';
         if (ext === 'pptx') return 'icon-slides';
         if (['xlsx', 'csv', 'tsv'].includes(ext)) return 'icon-table';
         if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff'].includes(ext)) return 'icon-image';
@@ -662,16 +720,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (data.event === 'book_plan') {
                 addStep(`章节规划完成：共 ${data.chapters.length} 个章节`);
-                setRunning('正在按章节生成 Markdown 和脑图...');
+                setRunning('正在按 Markdown 二级标题生成多张脑图...');
                 return;
             }
 
             if (data.event === 'chapter_start') {
                 const panels = createChapterPanels(data.index, data.title, data.chunks);
                 panels.textarea.value = '';
-                addStep(`开始处理章节 ${data.index}：《${data.title}》`);
-                setRunning(`正在生成《${data.title}》Markdown...`);
+                addStep(`开始处理 Markdown 分段 ${data.index}：《${data.title}》`);
+                setRunning(`正在输出《${data.title}》Markdown...`);
                 centerActiveOutput(panels.textarea, true);
+                return;
+            }
+
+            if (data.event === 'chapter_text') {
+                return;
+            }
+
+            if (data.event === 'chapter_text_end') {
                 return;
             }
 
@@ -697,6 +763,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 panels.openLink.href = resolveMindmapUrl(data.html_url);
                 addStep(`《${data.title}》思维导图生成完成`);
                 centerActiveOutput(panels.iframe, true);
+                return;
+            }
+
+            if (data.event === 'chapter_error') {
+                addStep(`章节 ${data.index}《${data.title}》脑图生成失败：${data.message}`);
+                setRunning(`章节 ${data.index} 失败，继续处理后续章节...`);
                 return;
             }
 
@@ -958,17 +1030,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     copyMindmapBtn.addEventListener('click', async () => {
-        try {
-            const pngBlob = await renderMindmapPngBlob();
-            if (navigator.clipboard?.write && window.ClipboardItem) {
-                await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-                addStep('思维导图图片已复制');
-                return;
-            }
-            await copyText(serializeMindmapSvg(), '思维导图 SVG');
-        } catch (error) {
-            addStep(`思维导图复制失败：${error.message}`);
-        }
+        await copyMindmapImage(mindmapFrame, '思维导图');
     });
 
     saveMindmapBtn.addEventListener('click', async () => {
@@ -976,15 +1038,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const originalText = saveMindmapBtn.textContent;
         saveMindmapBtn.textContent = '正在保存...';
         try {
-            try {
-                const pngBlob = await renderMindmapPngBlob();
-                downloadBlob(pngBlob, defaultFilename('png'), 'image/png');
-                addStep('思维导图已保存为 PNG 图片');
-            } catch (pngError) {
-                const svgText = serializeMindmapSvg();
-                downloadBlob(svgText, defaultFilename('svg'), 'image/svg+xml;charset=utf-8');
-                addStep(`PNG 导出失败，已保存为 SVG 图片：${pngError.message}`);
-            }
+            await saveMindmapImage(mindmapFrame);
         } catch (error) {
             addStep(`思维导图保存失败：${error.message}`);
         } finally {
@@ -1001,16 +1055,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     fullscreenBtn.addEventListener('click', function() {
         const source = currentMindmapUrl || mindmapFrame.src;
-        if (!source || source === 'about:blank') {
-            addStep('思维导图尚未生成，无法全屏');
-            return;
-        }
-        fullscreenMindmapFrame.src = `${source}${source.includes('?') ? '&' : '?'}fullscreen=${Date.now()}`;
-        mindmapFullscreen.classList.remove('hidden');
-        document.body.classList.add('fullscreen-open');
-        if (mindmapFullscreen.requestFullscreen) {
-            mindmapFullscreen.requestFullscreen().catch(() => {});
-        }
+        openMindmapFullscreen(source);
     });
 
     closeFullscreenBtn.addEventListener('click', () => {

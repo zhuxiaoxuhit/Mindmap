@@ -585,5 +585,242 @@
         "source_type": "manual",
         "status": "processed",
         "timestamp": 1778739946.2266319
+    },
+    "ce4b0311-0e8f-40b5-9d02-dd32679cb2da": {
+        "uid": "ce4b0311-0e8f-40b5-9d02-dd32679cb2da",
+        "original_filename": "lingyu-xiaoshuo.txt",
+        "filepath": "uploads/ce4b0311-0e8f-40b5-9d02-dd32679cb2da_lingyu-xiaoshuo.txt",
+        "source_type": "long_book",
+        "status": "processing",
+        "timestamp": 1778743136.4090388
+    },
+    "5d1d7d1f-4dea-4729-933c-8d68c186b2b8": {
+        "uid": "5d1d7d1f-4dea-4729-933c-8d68c186b2b8",
+        "original_filename": "AI-.txt",
+        "filepath": "uploads/5d1d7d1f-4dea-4729-933c-8d68c186b2b8_AI-.txt",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778743339.304963,
+        "chapters": [
+            {
+                "title": "第 1 部分",
+                "url": "/static/generated_files/5d1d7d1f-4dea-4729-933c-8d68c186b2b8/chapter-001/mindmap.html"
+            }
+        ]
+    },
+    "60c0bf62-52ba-4bbc-a6ce-5584cff20a4d": {
+        "uid": "60c0bf62-52ba-4bbc-a6ce-5584cff20a4d",
+        "original_filename": "InterpTRQE-SptME.pdf",
+        "filepath": "uploads/60c0bf62-52ba-4bbc-a6ce-5584cff20a4d_InterpTRQE-SptME.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778743918.7714674
+    },
+    "9b8e1e4c-9366-4a54-9176-7efcb9397135": {
+        "uid": "9b8e1e4c-9366-4a54-9176-7efcb9397135",
+        "original_filename": "手动输入文本",
+        "filepath": "",
+        "source_type": "manual",
+        "status": "processing",
+        "timestamp": 1778746115.3462348
+    },
+    "c6d17a41-f54c-4ff7-bf13-9b4c07116a30": {
+        "uid": "c6d17a41-f54c-4ff7-bf13-9b4c07116a30",
+        "original_filename": "常见问题-清华大学工程管理硕士（MEM）教育中心",
+        "filepath": "",
+        "source_type": "web",
+        "status": "processed",
+        "timestamp": 1778746140.6283
+    },
+    "a02b0e53-bbd9-48e9-a289-c7c858432275": {
+        "uid": "a02b0e53-bbd9-48e9-a289-c7c858432275",
+        "original_filename": "邀请函｜2026 年全国工程管理专业学位研究生教育论坛暨华北地区高校MEM项目巡展",
+        "filepath": "",
+        "source_type": "wechat",
+        "status": "processed",
+        "timestamp": 1778746312.162814
+    },
+    "8d892e04-e5ba-44d9-a289-8685948e50f5": {
+        "uid": "8d892e04-e5ba-44d9-a289-8685948e50f5",
+        "original_filename": "清华大学115周年校庆丨工业工程系等你回家！",
+        "filepath": "",
+        "source_type": "wechat",
+        "status": "processed",
+        "timestamp": 1778746638.892867
+    },
+    "73b065c6-b30e-4d23-87f8-998345ef7c28": {
+        "uid": "73b065c6-b30e-4d23-87f8-998345ef7c28",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/73b065c6-b30e-4d23-87f8-998345ef7c28_107.pdf",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778746780.101371,
+        "chapters": [
+            {
+                "title": "六、积分管理",
+                "url": "/static/generated_files/73b065c6-b30e-4d23-87f8-998345ef7c28/chapter-001/mindmap.html"
+            },
+            {
+                "title": "四、发布任务",
+                "url": "/static/generated_files/73b065c6-b30e-4d23-87f8-998345ef7c28/chapter-002/mindmap.html"
+            }
+        ]
+    },
+    "d1b99fd7-2b17-4a90-a93a-69608515305f": {
+        "uid": "d1b99fd7-2b17-4a90-a93a-69608515305f",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/d1b99fd7-2b17-4a90-a93a-69608515305f_107.pdf",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778748218.537699,
+        "chapters": [
+            {
+                "index": 1,
+                "title": "六、积分管理",
+                "url": "/static/generated_files/d1b99fd7-2b17-4a90-a93a-69608515305f/chapter-001/mindmap.html"
+            },
+            {
+                "index": 2,
+                "title": "四、发布任务",
+                "url": "/static/generated_files/d1b99fd7-2b17-4a90-a93a-69608515305f/chapter-002/mindmap.html"
+            }
+        ]
+    },
+    "e2d25f39-738f-4e1e-920a-fa71fc995071": {
+        "uid": "e2d25f39-738f-4e1e-920a-fa71fc995071",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/e2d25f39-738f-4e1e-920a-fa71fc995071_107.pdf",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778748974.499178,
+        "chapters": [
+            {
+                "index": 1,
+                "title": "六、积分管理",
+                "url": "/static/generated_files/e2d25f39-738f-4e1e-920a-fa71fc995071/chapter-001/mindmap.html"
+            },
+            {
+                "index": 2,
+                "title": "四、发布任务",
+                "url": "/static/generated_files/e2d25f39-738f-4e1e-920a-fa71fc995071/chapter-002/mindmap.html"
+            }
+        ]
+    },
+    "99779a74-2fb4-4e19-9ab5-7604da855637": {
+        "uid": "99779a74-2fb4-4e19-9ab5-7604da855637",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/99779a74-2fb4-4e19-9ab5-7604da855637_107.pdf",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778749144.0810242,
+        "chapters": [
+            {
+                "index": 1,
+                "title": "六、积分管理",
+                "url": "/static/generated_files/99779a74-2fb4-4e19-9ab5-7604da855637/chapter-001/mindmap.html"
+            },
+            {
+                "index": 2,
+                "title": "四、发布任务",
+                "url": "/static/generated_files/99779a74-2fb4-4e19-9ab5-7604da855637/chapter-002/mindmap.html"
+            }
+        ]
+    },
+    "59fcbe51-34bc-4ae7-a845-3bb93f163f89": {
+        "uid": "59fcbe51-34bc-4ae7-a845-3bb93f163f89",
+        "original_filename": "3392026.pdf",
+        "filepath": "uploads/59fcbe51-34bc-4ae7-a845-3bb93f163f89_3392026.pdf",
+        "source_type": "long_book",
+        "status": "processing",
+        "timestamp": 1778750669.980348
+    },
+    "680c568a-0055-44f4-a7d0-b1a2f86d273a": {
+        "uid": "680c568a-0055-44f4-a7d0-b1a2f86d273a",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/680c568a-0055-44f4-a7d0-b1a2f86d273a_107.pdf",
+        "source_type": "long_book",
+        "status": "processing",
+        "timestamp": 1778752076.8662093
+    },
+    "6778f13a-dab1-4103-a1f6-1d52b1036ceb": {
+        "uid": "6778f13a-dab1-4103-a1f6-1d52b1036ceb",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/6778f13a-dab1-4103-a1f6-1d52b1036ceb_107.pdf",
+        "source_type": "long_book",
+        "status": "processing",
+        "timestamp": 1778752921.3083947
+    },
+    "05e94f6e-443f-4303-807b-a791309f9a26": {
+        "uid": "05e94f6e-443f-4303-807b-a791309f9a26",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/05e94f6e-443f-4303-807b-a791309f9a26_107.pdf",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778753969.726805,
+        "chapters": [
+            {
+                "index": 1,
+                "title": "2024级⼯程管理导引课程⼤报告",
+                "url": "/static/generated_files/05e94f6e-443f-4303-807b-a791309f9a26/chapter-001/mindmap.html"
+            },
+            {
+                "index": 2,
+                "title": "1 引⾔",
+                "url": "/static/generated_files/05e94f6e-443f-4303-807b-a791309f9a26/chapter-002/mindmap.html"
+            }
+        ]
+    },
+    "b039a4be-b7a8-45bd-aad6-c3b1758b5f50": {
+        "uid": "b039a4be-b7a8-45bd-aad6-c3b1758b5f50",
+        "original_filename": "107.pdf",
+        "filepath": "uploads/b039a4be-b7a8-45bd-aad6-c3b1758b5f50_107.pdf",
+        "source_type": "long_book",
+        "status": "processed",
+        "timestamp": 1778756019.7550004,
+        "chapters": [
+            {
+                "index": 1,
+                "title": "1 引言",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-001/mindmap.html"
+            },
+            {
+                "index": 2,
+                "title": "2 需求分析",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-002/mindmap.html"
+            },
+            {
+                "index": 3,
+                "title": "3 解决方案设计",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-003/mindmap.html"
+            },
+            {
+                "index": 4,
+                "title": "4 项目可行性分析",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-004/mindmap.html"
+            },
+            {
+                "index": 5,
+                "title": "5 我对工程管理的理解",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-005/mindmap.html"
+            },
+            {
+                "index": 6,
+                "title": "6 参考文献",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-006/mindmap.html"
+            },
+            {
+                "index": 7,
+                "title": "7 附录",
+                "url": "/static/generated_files/b039a4be-b7a8-45bd-aad6-c3b1758b5f50/chapter-007/mindmap.html"
+            }
+        ]
+    },
+    "54fa79b9-9624-403d-a709-596b1bc103ae": {
+        "uid": "54fa79b9-9624-403d-a709-596b1bc103ae",
+        "original_filename": "InterpTF-SptME.pdf",
+        "filepath": "uploads/54fa79b9-9624-403d-a709-596b1bc103ae_InterpTF-SptME.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778756636.644557
     }
 }

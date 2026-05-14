@@ -1,0 +1,438 @@
+Speaker Disentanglement of Speech Pre-trained Models via Interpretability
+AnonymoussubmissiontoInterspeech2026
+Abstract simultaneously gives a direct measurement (our InterpTRQE-
+1 49
+SptMEbenchmark)andafilteringrecipe(ourInterpTF-SptME
+50
+Self-supervisedspeechmodelsentanglecontentandspeakerin-
+2 method).
+51
+formation, causing speaker bias in downstream tasks and en-
+3 Themaincontributionsofthisworkare: (1)InterpTRQE-
+52
+abling identity leakage from anonymized representations. We
+4 SptME, the first benchmark for directly quantifying speaker
+53
+introduce two contributions. InterpTRQE-SptME is a bench-
+5 residualsincontentembeddings,applicabletoanypre-trained
+54
+mark that directly quantifies residual speaker information in
+6 modelwithoutretraining; (2)InterpTF-SptME,apost-hocfil-
+55
+contentembeddingsusingSHAP-basedinterpretability,provid-
+7 tering method with two strategies—SHAP Noise and SHAP
+56
+ing the first direct measure of speaker entanglement—unlike
+8 Cropping—thatreducespeakerresidualsfrom18.82%tonear
+57
+existing metrics that rely solely on downstream task perfor-
+9 zerowithminimalimpactonASRquality; and(3)systematic
+58
+mance. InterpTF-SptMEexploitstheseSHAPinsightstosup-
+10 evaluationacrosssevenmodelsand40Englishspeakersdrawn
+59
+pressspeaker-encodingembeddingdimensionswithoutmodel
+11 fromLibriTTS[7]andVCTK[8],revealinglayer-wisespeaker
+60
+retraining.AcrossLibriTTSandVCTKwith40Englishspeak-
+12 accumulationpatternsandoutperformingContentVecindisen-
+61
+ersandsevenmodels, includingHuBERT,WavLM,andCon-
+13 tanglementwithoutanyretraining.
+62
+tentVec, SHAP Noise filtering reduces speaker residuals from
+14
+18.82%tonearzerowhilemaintainingworderrorratewithin
+15 2. RelatedWork
+2.3%.Themethodismodel-agnosticandlabel-free. 63
+16
+17 IndexTerms: speechpre-trainedmodels,speakerdisentangle- 2.1. Speakerdisentanglementinspeechrepresentations 64
+ment,interpretability,SHAP,privacy
+18
+Separating speaker identity from linguistic content has been
+65
+approached from multiple directions. GAN-based meth-
+1. Introduction 66
+19 ods such as StarGAN-VC [9] and CycleGAN-VC [10] train
+67
+20 Recent self-supervised speech models—wav2vec 2.0 [1], Hu- discriminators to push generators toward speaker-invariant 68
+21 BERT [2], and WavLM [3]—learn rich hierarchical represen- codes, while VAE-based systems including AutoVC [11] and 69
+22 tations that serve a wide range of downstream tasks. Yet the VoiceMixer[12]exploitinformationbottleneckstolimitwhat 70
+23 samerepresentationsthatmakethesemodelsversatilealsoen- thecontentencodercanretain. Thesemodelsdemonstratethat 71
+24 tangle two fundamentally distinct attributes: phonetic content controlled disentanglement is feasible, yet they are purpose- 72
+25 andspeakeridentity.Thisentanglementcreatestwointerrelated builtarchitecturestrainedend-to-endforvoiceconversionand 73
+26 problems. For content-centric tasks such as automatic speech cannotbeappliedtoanexistingpre-trainedmodelwithoutfull 74
+27 recognition (ASR) and voice conversion, residual speaker in- retraining. 75
+28 formation introduces systematic bias that degrades perfor- Self-supervised models offer stronger content representa- 76
+29 mance. For privacy-sensitive deployments, speaker identity tions but inherit the entanglement problem. Discrete speech 77
+30 leaks through representations that are nominally anonymized, units obtained by clustering HuBERT features effectively re- 78
+31 underminingeffortsliketheVoicePrivacyinitiative[4]. movespeakercuesbutsacrificelinguisticdetail,increasingpro- 79
+32 Existingsolutions,mostnotablyContentVec[5],tackledis- nunciation errors [13]. Soft unit representations alleviate the 80
+33 entanglementthroughdedicatedtrainingpipelinesthatcombine precisionloss[14]butprovidenodirectmeasureofremaining 81
+34 voice conversion, contrastive loss, and speaker conditioning. speaker information. ContentVec [5] is the most direct SSL- 82
+35 While effective, such approaches require substantial compute based disentanglement effort: it uses voice conversion to re- 83
+36 andarchitecturalcommitment, andtheystillprovidenodirect movespeakerinformationfromteacherlabels,addscontrastive 84
+37 measurement of how much speaker information remains after lossoverspeaker-augmentedviews, andconditionsseparately 85
+38 disentanglement.Indirectproxies—speakeridentificationaccu- onspeakerembeddings. Theresultingmodelreducesspeaker 86
+39 racy, phonepurity, orASRworderrorrate—conflatemultiple identification accuracy from 73.7% to 37.7% on VCTK—yet 87
+40 factorsandcannotisolatetheresidualspeakercontributionina thisindirectmeasuredoesnotquantifyhowmuchspeakerin- 88
+41 representation. formationactuallyremainsintheembeddingspace.Ourbench- 89
+42 We address both gaps through interpretability. SHAP markfillsthisgap,andourfilteringmethodshowsthatpost-hoc 90
+43 (SHapleyAdditiveexPlanations)[6]computeseachfeaturedi- SHAP-guided perturbation of HuBERT LARGE embeddings 91
+44 mension’smarginalcontributiontoamodel’soutput.Byapply- surpassesContentVec’sresiduallevelwithoutanyretraining. 92
+inggradientSHAPtoaspeakerclassifierwhoseinputconcate- Speakeranonymizationpresentsarelatedprivacychallenge
+45 93
+natescontentembeddingswithareferencespeakerembedding, addressed by the VoicePrivacy initiative [4]. Anonymization
+46 94
+we obtain a principled, dimension-wise attribution of speaker systems typically modify speaker embeddings explicitly; our
+47 95
+information within content representations. This attribution workinsteadtargetsthecontentembeddingpathway,whichis
+48 96
+nominallyexpectedtobespeaker-freebutdemonstrablyisnot. 3.2. InterpTF-SptME:interpretability-guidedfiltering
+97 143
+2.2. Interpretabilityforspeechmodels
+Given SHAP attribution values ϕ
+c
+∈ Rdc for content dimen-
+144
+98 sions,wedesigntwocomplementaryfiltersthattranslatethese
+145
+99 Interpretability methods have advanced rapidly in NLP and attributions into targeted perturbations of the content embed- 146
+100 computervisionbutremainunderexploredinspeech.SHAP[6] dingE c ∈RT×dc. 147
+101 andLIME[15]providepost-hoc,model-agnosticfeatureattri- SHAP Noise. Attributions are first standardized to obtain a 148
+102 butions. In the speech domain, LIME variants have been ap- zero-mean,unit-varianceprofileoverembeddingdimensions: 149
+pliedtophonemerecognitioninKaldi/TIMITsystems[16,17].
+103
+104 Layer-wise relevance propagation (LRP) has been integrated ϕˆ = ϕ c −µ ϕc. (5)
+intoGRU-basedASRmodelstoidentifysample-levelrelevance c σ
+105 ϕc
+scoreswhilepreservingaccuracy[18].Gradient-basedsaliency
+106
+107 methodshavebeenusedtoprobewhichacousticfeaturesdrive Here ϕˆ c encodes the relative speaker contribution of each di- 150
+108 ASR errors. Despite this progress, no prior work has applied mension. Dimensions with large positive ϕˆ c strongly support 151
+109 interpretability to directly measure or mitigate speaker entan- speakerclassification;thosewithlargenegativevaluessuppress 152
+110 glementinpre-trainedspeechrepresentations. it; near-zero dimensions are content-dominant. A structured 153
+111 Several studies in NLP demonstrate that explanations can noisevectoristhenconstructedas 154
+gobeyondpassivediagnosistoactivelyimprovemodelbehav-
+1 1 1 1 2 3 ior.SHAPvaluesusedaslossweightsimproveradar-basedpeo- n shap =ϕˆ c ·ϵ·|σ|+µ, (6)
+ple counting by 4% [19], and the AMPLIFY framework [20]
+114
+where ϵ ∼ N(0,I) introduces stochasticity, |σ| controls the
+applies post-hoc corrections to LLM predictions. Translating 155
+115
+perturbation magnitude (the negative convention reflects the
+this principle to speech representations motivates our filtering 156
+116
+suppressiveintent: larger|σ|appliesstrongernoisetospeaker-
+design: SHAP attributions identify which dimensions encode 157
+117
+encoding dimensions), and µ = 0 prevents systematic drift.
+speaker identity, and we use that knowledge to perturb those 158
+118
+Thefilteredembeddingis
+dimensionsselectively. 159
+119
+E′ =E +n , (7)
+c c shap
+3. Methodology
+120
+wheren isbroadcastacrosstheT framedimension. Con-
+shap 160
+121 3.1. InterpTRQE-SptMEbenchmark tentdimensionswithnear-zeroϕˆ experiencenegligiblepertur-
+c 161
+122 Thebenchmarkprovidesthefirstdirect,model-agnosticquan- bation,preservinglinguisticinformation. 162
+123 tification of speaker information residuals in content embed- SHAP Cropping. An alternative strategy selectively sup- 163
+124 dings.Givenaspeechsamplex,weextracttworepresentations: pressesthetop-r%dimensionsbyabsoluteSHAPvalueviaa 164
+125 acontentembeddingfrommodellayerl, softbinarymask: 165
+(cid:40)
+E c =M(l)(x)∈RT×dc, (1) m = 0, ϕ i ∈top-r% (8)
+i
+1, otherwise,
+126
+time-averagedtoE¯
+c
+∈ Rdc (T frames,d
+c
+∈ {768,1024}de-
+127 pendingonmodel),andaspeakerembeddingfromapre-trained where m i = 0 flags a dimension as a suppression candidate. 166
+128 ECAPA-TDNN[21]viaSpeechBrain[22], Thefilteredembeddingis 167
+E =S(x)∈Rds, d =192. (2) E′ =E ⊙ (cid:0) m+α·(1−m) (cid:1) , (9)
+s s c c
+withα ∈ (0,1)actingasasoft-cutcoefficient: suppresseddi-
+The two embeddings are concatenated and passed to a 4- 168
+129
+mensionsarescaledtoαoftheiroriginalmagnituderatherthan
+layerMLPspeakerclassifier: 169
+130
+zeroedoutcompletely, whichpreservesinformationpathways
+170
+E =[E¯ ; E ]∈Rdc+ds, yˆ=f(E ). (3) andavoidscatastrophiccontentdegradation. 171
+cat c s cat
+131 BecauseE cat explicitlycontainsE s ,theclassifieristrainedto 4. Experiments 172
+100%accuracy. GradientSHAP[6]thenattributeseachinput
+132 4.1. Experimentalsetup
+dimension’s contribution ϕ to the speaker classification deci- 173
+133 i
+134 sion. Sincebothcontentandspeakersegmentsareincludedin Data. Weevaluateonacombinedcorpusof40Englishspeak- 174
+135 theinput,theratio ersdrawnfromLibriTTS[7](train-clean-100split,20speakers) 175
+and VCTK [8] (first 20 speakers, p225–p246 excluding p235
+R =
+(cid:80)d
+i= c 1 |ϕ i | (4) andp242).Allaudioisresampledto16kHz,16-bitmonoWAV 1
+1
+7
+76
+7
+M (cid:80)d i= c 1 |ϕ i |+ (cid:80)d j= s 1 |ϕ dc+j | andpeak-normalizedto−3dB.Theexpandedspeakersetrela- 178
+tivetopriorworkincreasesevaluationdiversityacrossaccents
+179
+andrecordingconditions.
+measureswhatfractionoftheclassifier’sevidencecomesfrom 180
+136
+contentdimensions. R = 0wouldindicateperfectdisentan- Models. Sevenspeechpre-trainedmodelsareevaluatedspan-
+137 M 181
+glement(allspeakerinformationiscarriedbyE ,nonebyE ), ning a range of architectures and training objectives: Hu-
+138 s c 182
+whilehighR signalssubstantialspeakerleakageintothecon- BERTBASE[2](layer9),HuBERTLARGE[2](layers18and
+139 M 183
+tentembedding. ThespeakerembeddingE servesasafixed, 21), DPHuBERT [23] (layer 12), ContentVec [5] (layer 12),
+140 s 184
+cross-modelreferencebaseline,enablingfaircomparisonacross WavLM Base+ [3] (layer 12), Whisper-ppg (encoder output),
+141 185
+architectureswithdifferenthiddendimensions. andHuBERT-CH(aChinesefine-tunedvariant,layer9).
+142 186
+Figure1:Overviewoftheproposedframework.Left:theInterpTRQE-SptMEbenchmarkpipeline—contentembeddingsandreference
+speakerembeddingsareconcatenated, classified, andexplainedviagradientSHAPtoobtainthetimbreresidualratioR . Right:
+M
+InterpTF-SptMEfiltering—SHAPattributionprofilesguideSHAPNoiseorSHAPCroppingtransformsappliedtocontentembeddings
+beforedownstreamuse.
+Benchmark implementation. SHAP analysis uses Cap- fitsfromdenoisingpre-training,whilestandardHuBERTvari-
+187 209
+tum’s GradientShap with 256 randomly selected base- antswithoutdisentanglementobjectivesrankhighestinresidual
+188 210
+line samples. The speaker classifier is a 4-layer MLP (14.23%–18.82%). A noteworthy layer-wise pattern emerges
+189 211
+(input→2048→1256→64→N )trainedwithAdam(lr= in HuBERT LARGE: layer 18 carries 11.02% residual, rising
+190 spk 212
+10−4,batch32)for50epochsto100%trainingaccuracy.Local sharply to 18.82% at layer 21. Transformer layers 19–21 ap-
+191 213
+smoothing(σ = 0.1)isappliedduringSHAPcomputationto peartoaccumulatespeaker-specificinformation,whichisprob-
+192 214
+reducesingle-samplenoise. lematicbecausethedownstreamASRmodel(HuBERT-Large-
+193 215
+Finetuned)fine-tunesexactlytheselayerswhilekeepingearlier
+Content preservation metric. Word Error Rate (WER) is 216
+194
+layersfrozen.
+computedusingseed-tts-eval[24]onoutputsdecodedfromthe 217
+195
+196 HuBERT-Large-FinetunedASRmodel(facebook/hubert-large- Figure2visualisesthemeanabsoluteSHAPattributiondis- 218
+197 ls960-ft, fine-tuned on LibriSpeech 960h [25]). Filtered em- tributions for HuBERT BASE and ContentVec. In both mod- 219
+198 beddingsareinjectedintotheASRmodelviaforwardhooksat els, thespeakerembeddingsegment(orange)makesthedom- 220
+199 layer 21, replacing the pre-trained model’s outputs before de- inantpositivecontributiontotheclassificationdecision,asex- 221
+200 coding.CTClossisadditionallyreportedinFigure3asagran- pectedgiventhatE s isexplicitlyincludedintheconcatenated 222
+201 ularlocaldiagnostic. input. Crucially, thecontentsegment(blue)isnotattribution- 223
+free: both models exhibit a non-trivial positive contribution
+224
+202 4.2. Benchmarkresults from content dimensions, confirming that phonetic represen- 225
+tations carry residual timbre information. The key difference
+226
+Table1reportstimbreresidualacrossallsevenmodelsonthe
+203 liesinmagnitude:HuBERTBASEexhibitssubstantiallylarger
+227
+combined40-speakercorpus.
+204 contentSHAPvalues,correspondingtoits14.23%residualin
+228
+Table1,whereasContentVec’scontentattributionbarsarecon-
+229
+Table 1: Timbre residual R M (%) across seven speech pre- siderablysmaller,inlinewithits5.47%residual. Thisquanti- 230
+trainedmodels(40Englishspeakers,LibriTTS+VCTK).Lower
+tativegapdirectlyreflectstheeffectofContentVec’sdisentan-
+231
+isbetter.
+glementobjective,whichsuppressesspeaker-encodingcontent
+232
+dimensionswithoutdrivingtheirSHAPcontributionstozero.
+233
+Model Residual(%)
+4.3. Filteringresults
+HuBERTBASE(L9) 14.23 234
+HuBERTLARGE(L18) 11.02
+Filtering experiments use HuBERT LARGE layer 21
+235
+HuBERTLARGE(L21) 18.82
+embeddings—the worst-performing configuration
+236
+DPHuBERT(L12) 7.98
+(18.82% residual)—as input. For SHAP Noise,
+237
+ContentVec(L12) 5.47
+σ ∈ {−1.0,−0.6,−0.3} is evaluated. For SHAP Crop-
+238
+WavLMBase+(L12) 9.31
+ping, r = 1% (top 10 of 1024 dimensions) is fixed and
+239
+Whisper-ppg(Enc) 7.74
+α ∈ {0.99,0.58}isvaried. Table2reportsWERandtimbre
+240
+HuBERT-CH(L9) 14.15
+residualafterfiltering. WERiscomputedonfullground-truth
+241
+transcriptionsfromthe40-speakercorpus.
+242
+ContentVec achieves the lowest residual (5.47%), consis- SHAP Noise at σ = −1.0 eliminates speaker residuals
+205 243
+tentwithitsexplicitdisentanglementarchitecture.DPHuBERT entirely, at the cost of a 0.19 percentage point WER increase
+206 244
+(7.98%) and Whisper-ppg (7.74%) follow closely, reflecting (2.30% vs. 2.11% baseline). The operating point σ = −0.6
+207 245
+their content-focused design. WavLM Base+ (9.31%) bene- providesthemostpracticaltrade-off: residualdropsto2.21%
+208 246
+(a) HuBERT BASE: speaker (or-
+ange)vs.content(blue)SHAPcon-
+tributions.
+Figure3: Trade-offbetweenspeakerresidual(MeanScore,left
+axis)andcontentpreservation(CTCLoss,rightaxis)asafunc-
+tionofσforSHAPNoisefiltering.CTClossisshownhereasa
+granularlocaldiagnostic;globalcontentqualityisreportedas
+WERinTable2.
+(b) ContentVec: content (blue) at-
+tributionismuchsmallerthanHu-
+BERTBASE,consistentwith5.47%
+residual. of 1024), addressing a single tail of the attribution distribu- 263
+tion. SHAPNoise,bymodulatingalldimensionsinproportion
+264
+Figure2: SHAPattributiondistributions. Eachbarrepresents to their signed ϕˆ values (Eq. 5–7), disrupts the full speaker-
+c 265
+themeanabsoluteSHAPvalueofthecontent(blue)andspeaker encoding subspace, explaining its ability to drive residuals to
+266
+(orange)embeddingsegments. Thecontent/speakersplitvisu- 0%.
+267
+alisesR directly.
+M
+Parameter sensitivity. Figure 3 shows the trade-off between
+268
+CTClossandspeakerresidualasσvaries. Residualdecreases
+Table2: SpeakerdisentanglementfilteringresultsonHuBERT 269
+exponentially with |σ|, while CTC loss rises sharply only be-
+LARGElayer21embeddings.WERcomputedviaseed-tts-eval. 270
+yond σ = −0.8. The plateau around σ = −0.6 defines the
+LowerresidualandWERarebetter. 271
+practicaloperatingregion,achieving88.3%residualreduction
+272
+relativetotheunfilteredbaselinewhileincreasingCTClossby
+273
+Method Params WER(%) Residual(%)
+lessthan1%.
+274
+Rawaudio — 2.03 —
+Layersensitivity. Layer18embeddingsofHuBERTLARGE
+Nofilter — 2.11 18.82 275
+yieldaWERof2.09%throughtheHuBERT-Large-Finetuned
+276
+σ=−1.0 2.30 0.00 ASRmodel,nearlymatchingtherawaudiobaselineof2.03%,
+277
+SHAPNoise σ=−0.6 2.16 2.21 which confirms that the ASR fine-tuning left earlier layers
+278
+σ=−0.3 2.13 7.23 unchanged. Layer 21 embeddings yield 2.11% WER but
+279
+carry 18.82% residual—substantially higher than layer 18’s
+α=0.99 2.23 4.65 280
+SHAPCropping 11.02%—becauseASRfine-tuninglayers18–21acquiretask-
+α=0.58 2.18 10.07 281
+relevantrepresentationsthatincidentallyencodespeakercues.
+282
+ContentVec(ref.) L12 2.09 5.47 From a disentanglement standpoint, layer 18 is the preferable
+283
+extractiontargetforcontent-centricdownstreamtasks.
+284
+whileWERincreasesbyonly0.05percentagepoints. Notably, 5. Conclusion
+247 285
+thissurpassesContentVec’s5.47%residualwithoutanymodel
+248
+249 retraining,demonstratingthatpost-hocSHAPfilteringcanex- We have shown that SHAP-based interpretability provides 286
+250 ceedthedisentanglementachievedbypurpose-builttrainingob- both a direct measurement and an effective remedy for 287
+251 jectives. speaker entanglement in speech pre-trained models. The 288
+252 SHAP Cropping reduces residuals to 4.65% at best (α = InterpTRQE-SptME benchmark is the first method to quan- 289
+253 0.99), comparableto but slightlyworse thanContentVec, and tify timbre residual directly, rather than through indirect 290
+254 with a larger WER cost than SHAP Noise at similar residual downstream proxies, and works without any model modifica- 291
+255 levels.Theperformancegapbetweenthetwofiltersisexamined tion. InterpTF-SptMEfiltering—particularlytheSHAPNoise 292
+256 below. variant—reduces speaker residuals from 18.82% to near zero 293
+whilekeepingWERwithin2.3%, andsurpassesthedisentan-
+294
+257 4.4. Analysis glementlevelofContentVecwithoutretraining. Theapproach 295
+ismodel-agnostic,layer-agnostic,andlabel-free,makingitap-
+296
+WhySHAPNoiseoutperformsSHAPCropping.Timbreper- plicable to any existing speech representation system. Future
+258 297
+ception depends on relative intensity and phase relationships workshouldexploreextendingthebenchmarktomultilingual
+259 298
+across frequency components, encoded by both positive and scenarios and applying SHAP-guided filtering to other latent
+260 299
+negativeSHAPcontributions. SHAPCroppingwith r = 1% attributes beyond speaker identity, such as emotional prosody
+261 300
+suppresses only the top-10 speaker-encoding dimensions (out andchannelconditions.
+262 301
+6. References
+302 [18] H.Bharadhwaj, “Layer-wiserelevancepropagationforexplain- 369
+3 3 3 0 0 0 3 4 5 [1] A 2 se . . 0 n : t B at A a i e o v n f s r s a k ,” m i, A e H w dv . o a r Z n k c h f e o o s u r i , n s A e N l . f e - u s M u ra p o l e h r I a v n m i f s o e e r d d m , a l a e t n i a o r d n ni M P ng r . o o c A e f u s s s l p i i , n e g e “ c w S h y a s r v t e 2 e p v m r e e s c - , a n n b a o l t l e i o o g d n y e a e ( l p I S S l y S e m P ar I p n T o i ) n s , i g u 2 b m 0 a 1 s o 8 e n , d p S s p i p . g e 1 n e 6 a c 8 l h – P r 1 r e 7 o c 4 c o e . g s n s i i t n io g n a ,” nd in I P nf r o o r c m .I a E ti E o E n I T n e t c e h r - - 3 3 3 7 7 7 2 0 1
+306 vol.33,pp.12449–12460,2020. [19] H.Sun,L.Servadei,H.Feng,M.Stephan,R.Wille,andA.Santra, 373
+3 3 3 0 0 0 7 8 9 [2] W d re i p n .- r o N e v s . , e H n a t s n a u d ti , o B A n . . l B e M a o r l o n t h e in , a g m Y. b e - d y H , . m “ H a H . s u k T e B s d E ai R p , r T K e : d . i S c L e t a i l o k f- n h s o u o t p i f a e , r h v i R d is . d e e S d n al s u a p k n e h i e t u s c , t h ” - “ n L U e e t a t w i r l n o iz i r n i k n g s g ,” a e n x i d n pl A P a p i r n o p a c li b . c l I a e E t A i E o I E n f s o I ( r n I i t C m e M r p n L r a o A t v io ) i , n n 2 g a 0 l t 2 h C 2 e o , p n p e f p r e . f r o 1 e r n 7 m c 7 e a 5 n – o c 1 n e 7 o 8 M f 2 a . n c e h u i r n a e l 3 3 3 7 7 7 6 4 5
+310 IEEE/ACMTransactionsonAudio, Speech, andLanguagePro- [20] S.Krishna,J.Ma,D.Slack,A.Ghandeharioun,H.Lakkaraju,and 377
+311 cessing,vol.29,pp.3451–3460,2021. S.Singh,“Posthocexplanationsoflanguagemodelscanimprove 378
+3 3 1 1 2 3 [3] S N . .K C a h n e d n a , , C T. . Y W o a sh n i g o , ka Z , . X C . h X e i n a , o Y et . a W l., u “ , W S a . vL L M iu, :L Z a . rg C e h -s e c n a , le J. se L lf i - , l S a y n s g te u m ag s, e v m o o l. d 3 e 6 ls , ,” 20 in 23 A . dvancesinNeuralInformationProcessing 3 3 7 8 9 0
+314 supervised pre-training for full stack speech processing,” IEEE [21] B. Desplanques, J. Thienpondt, and K. Demuynck, “ECAPA- 381
+315 JournalofSelectedTopicsinSignalProcessing, vol.16, no.6, TDNN:Emphasizedchannelattention,propagationandaggrega- 382
+316 pp.1505–1518,2022. tioninTDNNbasedspeakerverification,”inProc.Interspeech, 383
+317 [4] N. Tomashenko, B. M. L. Srivastava, X. Wang, E. Vincent, 2020,pp.3830–3834. 384
+318 A.Nautsch, J.Yamagishi, N.Evans, T.Kinnunen, J.-F.Bonas- [22] M. Ravanelli, T. Parcollet, P. Plantinga, A. Rouhe, S. Cornell, 385
+319 treetal.,“IntroducingtheVoicePrivacyinitiative,”inProc.Inter- L. Lugosch, C. Subakan, N. Dawalatabad, A. Heba, J. Zhong 386
+320 speech,2020,pp.1693–1697. et al., “SpeechBrain: A general-purpose speech toolkit,” arXiv 387
+321 [5] K.Qian,Y.Zhang,H.Gao,J.Ni,C.-I.Lai,D.Cox,M.Hasegawa- preprintarXiv:2106.04624,2021. 388
+322 Johnson, and S. Chang, “ContentVec: An improved self- [23] Y.Peng,Y.Sudo,S.Muhammad,andS.Watanabe,“DPHuBERT: 389
+323 supervisedspeechrepresentationbydisentanglingspeakers,” in Jointdistillationandpruningofself-supervisedspeechmodels,” 390
+324 Proc. International Conference on Machine Learning (ICML), inProc.Interspeech,2023. 391
+325 2022,pp.18003–18017. [24] P.Anastassiou,J.Chen,J.Chenetal.,“Seed-TTS:Afamilyof 392
+326 [6] S.M.LundbergandS.-I.Lee,“Aunifiedapproachtointerpreting high-qualityversatilespeechgenerationmodels,”arXivpreprint 393
+327 modelpredictions,”AdvancesinNeuralInformationProcessing arXiv:2406.02430,2024. 394
+328 Systems,vol.30,2017. [25] V. Panayotov, G. Chen, D. Povey, and S. Khudanpur, “Lib- 395
+329 [7] H.Zen,V.Dang,R.Clark,Y.Zhang,R.J.Weiss,Y.Jia,Z.Chen, riSpeech:AnASRcorpusbasedonpublicdomainaudiobooks,” 396
+330 andY.Wu, “LibriTTS:AcorpusderivedfromLibriSpeechfor inProc.ICASSP,2015,pp.5206–5210. 397
+331 text-to-speech,”inProc.Interspeech,2019,pp.1526–1530.
+332 [8] C. Veaux, J. Yamagishi, and K. MacDonald, “CSTR VCTK
+333 corpus: English multi-speaker corpus for CSTR voice cloning
+334 toolkit,”inUniversityofEdinburgh.TheCentreforSpeechTech-
+335 nologyResearch(CSTR),2017.
+336 [9] H.Kameoka,T.Kaneko,K.Tanaka,andN.Hojo,“StarGAN-VC:
+337 Non-parallelmany-to-manyvoiceconversionusingstargenera-
+338 tiveadversarialnetworks,”inProc.IEEESpokenLanguageTech-
+339 nologyWorkshop(SLT),2018,pp.266–273.
+340 [10] T.KanekoandH.Kameoka,“CycleGAN-VC:Non-parallelvoice
+341 conversionusingcycle-consistentadversarialnetworks,”inProc.
+342 EuropeanSignalProcessingConference(EUSIPCO),2018, pp.
+343 2114–2118.
+344 [11] K. Qian, Y. Zhang, S. Chang, X. Yang, and M. Hasegawa-
+345 Johnson,“AutoVC:Zero-shotvoicestyletransferwithonlyau-
+346 toencoder loss,” in Proc. International Conference on Machine
+347 Learning(ICML),2019,pp.5210–5219.
+348 [12] S.-H. Lee, J.-H. Kim, H. Chung, and S.-W. Lee, “VoiceMixer:
+349 Adversarialvoicestylemixup,”AdvancesinNeuralInformation
+350 ProcessingSystems,vol.34,pp.294–308,2021.
+351 [13] B.vanNiekerk,M.-A.Carbonnel,J.Za¨ıdi,M.Baas,H.Seuret,
+352 andH.Kamper,“Acomparisonofdiscreteandsoftspeechunits
+353 for improved voice conversion,” in Proc. ICASSP, 2022, pp.
+354 6562–6566.
+355 [14] P.Champion,D.Jouvet,andA.Larcher,“Aredisentangledrepre-
+356 sentationsallyouneedtobuildspeakeranonymizationsystems?”
+357 inProc.Interspeech,2022,pp.2793–2797.
+358 [15] M.T.Ribeiro,S.Singh,andC.Guestrin,““WhyshouldItrust
+359 you?”:Explainingthepredictionsofanyclassifier,”inProc.ACM
+360 SIGKDDInternationalConferenceonKnowledgeDiscoveryand
+361 DataMining,2016,pp.1135–1144.
+362 [16] X.Wu,P.Bell,andA.Rajan,“CanwetrustexplainableAImeth-
+363 ods on ASR? an evaluation on phoneme recognition,” in Proc.
+364 ICASSP,2024.
+365 [17] A.N.Mazumder,N.Lyons,A.Pandey,A.Santra,andT.Mohs-
+366 enin,“Harnessingthepowerofexplanationsforincrementaltrain-
+367 ing:ALIME-basedapproach,”inProc.EuropeanSignalProcess-
+368 ingConference(EUSIPCO),2023.

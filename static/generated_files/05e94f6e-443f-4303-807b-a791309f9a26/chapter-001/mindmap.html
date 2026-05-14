@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+    
+    <style>
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #fff !important; }
+      #mindmap { width: 100vw !important; height: 100vh !important; }
+    </style>
+    <script>
+      function fitMarkmapSoon() {
+        setTimeout(function() {
+          try {
+            if (window.mm && typeof window.mm.fit === 'function') window.mm.fit();
+          } catch (error) {}
+        }, 120);
+      }
+      window.addEventListener('load', fitMarkmapSoon);
+      window.addEventListener('resize', fitMarkmapSoon);
+    </script>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script><script src="https://unpkg.com/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://unpkg.com/markmap-toolbar@0.18.12/dist/index.js"></script><script>((r) => {
+          setTimeout(r);
+        })(() => {
+  const { markmap, mm } = window;
+  const toolbar = new markmap.Toolbar();
+  toolbar.attach(mm);
+  const el = toolbar.render();
+  el.setAttribute("style", "position:absolute;bottom:20px;right:20px");
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"2024&#x7ea7;&#x5de5;&#x7a0b;&#x7ba1;&#x7406;&#x5bfc;&#x5f15;&#x8bfe;&#x7a0b;&#x5927;&#x62a5;&#x544a;","children":[{"content":"1. &#x9879;&#x76ee;&#x6982;&#x8ff0;&#x4e0e;&#x56e2;&#x961f;","children":[{"content":"1.1 &#x9879;&#x76ee;&#x540d;&#x79f0;","children":[{"content":"107&#x7ec4;-&#x9ad8;&#x6821;&#x7b97;&#x529b;&#x94f6;&#x884c;","children":[],"payload":{"tag":"li","lines":"3,4"}}],"payload":{"tag":"h3","lines":"2,3"}},{"content":"1.2 &#x56e2;&#x961f;&#x613f;&#x666f;","children":[{"content":"&#x8ba9;AI&#x6280;&#x672f;&#x66f4;&#x7b80;&#x5355;","children":[],"payload":{"tag":"li","lines":"5,6"}}],"payload":{"tag":"h3","lines":"4,5"}},{"content":"1.3 &#x6838;&#x5fc3;&#x76ee;&#x6807;","children":[{"content":"&#x6253;&#x9020;&#x53ef;&#x590d;&#x5236;&#x7684;&#x7b97;&#x529b;&#x670d;&#x52a1;&#x65b9;&#x6848;","children":[],"payload":{"tag":"li","lines":"7,8"}},{"content":"&#x63d0;&#x4f9b;&#x66f4;&#x4f18;&#x8d28;&#x3001;&#x9ad8;&#x6548;&#x3001;&#x4f4e;&#x4ef7;&#x7684;&#x7b97;&#x529b;&#x670d;&#x52a1;","children":[],"payload":{"tag":"li","lines":"8,9"}},{"content":"&#x89e3;&#x51b3;&#x9ad8;&#x6821;&#x4e0e;&#x4f01;&#x4e1a;&#x7b97;&#x529b;&#x4e0d;&#x8db3;&#x4e0e;&#x6210;&#x672c;&#x9ad8;&#x6602;&#x7684;&#x56f0;&#x5883;","children":[],"payload":{"tag":"li","lines":"9,10"}}],"payload":{"tag":"h3","lines":"6,7"}},{"content":"1.4 &#x6838;&#x5fc3;&#x6210;&#x5458;","children":[{"content":"&#x9886;&#x961f;&#x5bfc;&#x5e08;&#xff1a;&#x738b;&#x9e4f;&#x3001;&#x5f20;&#x5f1b;","children":[],"payload":{"tag":"li","lines":"11,12"}},{"content":"&#x7ec4;&#x957f;&#xff1a;&#x5b59;&#x903e;&#x8f69;","children":[],"payload":{"tag":"li","lines":"12,13"}},{"content":"&#x5c0f;&#x7ec4;&#x6210;&#x5458;&#xff08;&#x5171;13&#x4eba;&#xff09;","children":[],"payload":{"tag":"li","lines":"13,15"}}],"payload":{"tag":"h3","lines":"10,11"}}],"payload":{"tag":"h2","lines":"1,2"}},{"content":"2. &#x5f15;&#x8a00;&#xff1a;&#x9879;&#x76ee;&#x80cc;&#x666f;","children":[{"content":"2.1 &#x6570;&#x5b57;&#x7ecf;&#x6d4e;&#x53d1;&#x5c55;&#x8d8b;&#x52bf;","children":[{"content":"&#x6570;&#x5b57;&#x7ecf;&#x6d4e;&#x662f;&#x6838;&#x5fc3;&#x9a71;&#x52a8;&#x529b;","children":[],"payload":{"tag":"li","lines":"17,18"}}],"payload":{"tag":"h3","lines":"16,17"}},{"content":"2.2 &#x7b97;&#x529b;&#x5c31;&#x662f;&#x751f;&#x4ea7;&#x529b;","children":[{"content":"&#x7b97;&#x529b;&#x662f;&#x6570;&#x5b57;&#x7ecf;&#x6d4e;&#x7684;&#x57fa;&#x7840;","children":[],"payload":{"tag":"li","lines":"19,20"}}],"payload":{"tag":"h3","lines":"18,19"}},{"content":"2.3 &#x653f;&#x7b56;&#x652f;&#x6301;","children":[{"content":"&#x76f8;&#x5173;&#x653f;&#x7b56;&#x4e3a;&#x9879;&#x76ee;&#x63d0;&#x4f9b;&#x6709;&#x5229;&#x73af;&#x5883;","children":[],"payload":{"tag":"li","lines":"21,23"}}],"payload":{"tag":"h3","lines":"20,21"}}],"payload":{"tag":"h2","lines":"15,16"}},{"content":"3. &#x9700;&#x6c42;&#x5206;&#x6790;","children":[{"content":"3.1 &#x5e02;&#x573a;&#x8c03;&#x7814;&#x5206;&#x6790;","children":[{"content":"&#x8c03;&#x7814;&#x76ee;&#x7684;&#x4e0e;&#x65b9;&#x6cd5;","children":[],"payload":{"tag":"li","lines":"25,26"}},{"content":"&#x95ee;&#x5377;&#x8c03;&#x67e5;&#x7ed3;&#x679c;","children":[],"payload":{"tag":"li","lines":"26,27"}},{"content":"&#x6df1;&#x5ea6;&#x8bbf;&#x8c08;&#x603b;&#x7ed3;","children":[],"payload":{"tag":"li","lines":"27,28"}}],"payload":{"tag":"h3","lines":"24,25"}},{"content":"3.2 &#x5e02;&#x573a;&#x673a;&#x4f1a;&#x5206;&#x6790;","children":[{"content":"&#x9ad8;&#x6821;&#x4e0e;&#x4f01;&#x4e1a;&#x7b97;&#x529b;&#x9700;&#x6c42;&#x75db;&#x70b9;","children":[],"payload":{"tag":"li","lines":"29,30"}}],"payload":{"tag":"h3","lines":"28,29"}},{"content":"3.3 &#x4ea7;&#x54c1;&#x9700;&#x6c42;&#x53ca;&#x5efa;&#x8bae;","children":[{"content":"&#x6c47;&#x603b;&#x5e02;&#x573a;&#x53cd;&#x9988;&#xff0c;&#x5f62;&#x6210;&#x4ea7;&#x54c1;&#x9700;&#x6c42;","children":[],"payload":{"tag":"li","lines":"31,33"}}],"payload":{"tag":"h3","lines":"30,31"}}],"payload":{"tag":"h2","lines":"23,24"}},{"content":"4. &#x89e3;&#x51b3;&#x65b9;&#x6848;&#x8bbe;&#x8ba1;","children":[{"content":"4.1 &#x4ea7;&#x54c1;&#x8bbe;&#x8ba1;","children":[{"content":"4.1.1 &#x667a;&#x7b97;&#x5e73;&#x53f0;&#x4ea7;&#x54c1;","children":[],"payload":{"tag":"h4","lines":"35,36"}},{"content":"4.1.2 &#x667a;&#x7b97;&#x5e73;&#x53f0;&#x67b6;&#x6784;","children":[],"payload":{"tag":"h4","lines":"36,37"}},{"content":"4.1.3 &#x7b97;&#x529b;&#x670d;&#x52a1;&#x8bbe;&#x8ba1;","children":[],"payload":{"tag":"h4","lines":"37,38"}},{"content":"4.1.4 &#x8bad;&#x7ec3;&#x670d;&#x52a1;&#x8bbe;&#x8ba1;","children":[],"payload":{"tag":"h4","lines":"38,39"}},{"content":"4.1.5 &#x63a8;&#x7406;&#x670d;&#x52a1;&#x8bbe;&#x8ba1;","children":[],"payload":{"tag":"h4","lines":"39,40"}},{"content":"4.1.6 &#x667a;&#x7b97;&#x7ec8;&#x7aef;&#x8bbe;&#x8ba1;","children":[],"payload":{"tag":"h4","lines":"40,41"}},{"content":"4.1.7 &#x4ea7;&#x54c1;&#x957f;&#x671f;&#x89c4;&#x5212;","children":[],"payload":{"tag":"h4","lines":"41,42"}}],"payload":{"tag":"h3","lines":"34,35"}},{"content":"4.2 &#x65b9;&#x6848;&#x9002;&#x7528;&#x8303;&#x56f4;","children":[{"content":"&#x9879;&#x76ee;&#x76ee;&#x6807;&#x5e02;&#x573a;&#x8303;&#x56f4;","children":[],"payload":{"tag":"li","lines":"43,44"}},{"content":"&#x8f6f;&#x4ef6;&#x5e73;&#x53f0;&#x529f;&#x80fd;&#x8303;&#x56f4;","children":[],"payload":{"tag":"li","lines":"44,45"}},{"content":"&#x5e73;&#x53f0;&#x6301;&#x7eed;&#x670d;&#x52a1;&#x8303;&#x56f4;","children":[],"payload":{"tag":"li","lines":"45,46"}}],"payload":{"tag":"h3","lines":"42,43"}},{"content":"4.3 &#x5ba2;&#x6237;&#x6848;&#x4f8b;&#x53ca;&#x5178;&#x578b;&#x89e3;&#x51b3;&#x65b9;&#x6848;","children":[{"content":"&#x6e05;&#x5de5;&#x5f00;&#x609f;101&#x8bfe;&#x9898;&#x7ec4;&#x2014;AI&#x6545;&#x4e8b;&#x673a;","children":[],"payload":{"tag":"li","lines":"47,48"}},{"content":"&#x6cf0;&#x548c;&#x89c2;&#x590d;-&#x667a;&#x80fd;&#x77e5;&#x8bc6;&#x670d;&#x52a1;&#x5e73;&#x53f0;","children":[],"payload":{"tag":"li","lines":"48,50"}}],"payload":{"tag":"h3","lines":"46,47"}}],"payload":{"tag":"h2","lines":"33,34"}},{"content":"5. &#x9879;&#x76ee;&#x53ef;&#x884c;&#x6027;&#x5206;&#x6790;","children":[{"content":"5.1 &#x6280;&#x672f;&#x53ef;&#x884c;&#x6027;","children":[{"content":"&#x57fa;&#x7840;&#x6280;&#x672f;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"52,53"}},{"content":"&#x751f;&#x4ea7;&#x6761;&#x4ef6;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"53,54"}},{"content":"&#x6280;&#x672f;&#x5b89;&#x5168;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"54,55"}},{"content":"&#x6210;&#x672c;&#x6548;&#x76ca;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"55,56"}},{"content":"&#x7cfb;&#x7edf;&#x96c6;&#x6210;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"56,57"}},{"content":"&#x53ef;&#x7ef4;&#x62a4;&#x6027;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"57,58"}},{"content":"&#x521d;&#x6b65;&#x5e94;&#x7528;&#x6548;&#x679c;","children":[],"payload":{"tag":"li","lines":"58,59"}}],"payload":{"tag":"h3","lines":"51,52"}},{"content":"5.2 &#x77e5;&#x8bc6;&#x4ea7;&#x6743;","children":[{"content":"&#x5546;&#x6807;&#x4ea7;&#x6743;","children":[],"payload":{"tag":"li","lines":"60,61"}},{"content":"&#x8f6f;&#x8457;&#x4ea7;&#x6743;","children":[],"payload":{"tag":"li","lines":"61,62"}}],"payload":{"tag":"h3","lines":"59,60"}},{"content":"5.3 &#x5e02;&#x573a;&#x5ba3;&#x4f20;&#x8ba1;&#x5212;","children":[{"content":"&#x7b2c;&#x4e00;&#x9636;&#x6bb5;&#xff1a;&#x54c1;&#x724c;&#x5efa;&#x8bbe;&#x4e0e;&#x5e02;&#x573a;&#x8ba4;&#x77e5;&#xff08;1-2&#x5e74;&#xff09;","children":[],"payload":{"tag":"li","lines":"63,64"}},{"content":"&#x7b2c;&#x4e8c;&#x9636;&#x6bb5;&#xff1a;&#x4ea7;&#x54c1;&#x4f18;&#x5316;&#x4e0e;&#x7528;&#x6237;&#x4e92;&#x52a8;&#xff08;2-3&#x5e74;&#xff09;","children":[],"payload":{"tag":"li","lines":"64,65"}},{"content":"&#x7b2c;&#x4e09;&#x9636;&#x6bb5;&#xff1a;&#x5e02;&#x573a;&#x62d3;&#x5c55;&#x4e0e;&#x54c1;&#x724c;&#x6df1;&#x5316;&#xff08;3-5&#x5e74;&#xff09;","children":[],"payload":{"tag":"li","lines":"65,66"}}],"payload":{"tag":"h3","lines":"62,63"}},{"content":"5.4 &#x8425;&#x9500;&#x89c4;&#x5212;","children":[{"content":"&#x6574;&#x4f53;&#x8425;&#x9500;&#x7b56;&#x7565;&#x53ca;&#x601d;&#x8def;","children":[],"payload":{"tag":"li","lines":"67,68"}},{"content":"&#x4f9b;&#x7ed9;&#x7aef;&#x5b9a;&#x4ef7;&#x53ca;&#x8425;&#x9500;&#x7b56;&#x7565;","children":[],"payload":{"tag":"li","lines":"68,69"}},{"content":"&#x9700;&#x6c42;&#x7aef;&#x5b9a;&#x4ef7;&#x53ca;&#x8425;&#x9500;&#x7b56;&#x7565;","children":[],"payload":{"tag":"li","lines":"69,70"}}],"payload":{"tag":"h3","lines":"66,67"}},{"content":"5.5 &#x8d22;&#x52a1;&#x53ef;&#x884c;&#x6027;","children":[{"content":"&#x4e3b;&#x8981;&#x8d22;&#x52a1;&#x5047;&#x8bbe;","children":[],"payload":{"tag":"li","lines":"71,72"}},{"content":"&#x5229;&#x6da6;&#x9884;&#x6d4b;&#x8868;","children":[],"payload":{"tag":"li","lines":"72,73"}},{"content":"&#x73b0;&#x91d1;&#x6d41;&#x9884;&#x6d4b;&#x8868;","children":[],"payload":{"tag":"li","lines":"73,74"}},{"content":"&#x8d44;&#x4ea7;&#x8d1f;&#x503a;&#x9884;&#x6d4b;&#x8868;","children":[],"payload":{"tag":"li","lines":"74,75"}},{"content":"&#x53ef;&#x884c;&#x6027;&#x5206;&#x6790;","children":[],"payload":{"tag":"li","lines":"75,76"}}],"payload":{"tag":"h3","lines":"70,71"}}],"payload":{"tag":"h2","lines":"50,51"}}],"payload":{"tag":"h1","lines":"0,1"}},null)</script>
+</body>
+</html>

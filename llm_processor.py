@@ -16,13 +16,15 @@ import requests
 from docx import Document
 
 # --- 配置 ---
-MIMO_API_URL = os.getenv("MIMO_API_URL", "https://api.xiaomimimo.com/v1/chat/completions")
+#MIMO_API_URL = os.getenv("MIMO_API_URL", "https://api.xiaomimimo.com/v1/chat/completions")
+MIMO_API_URL = os.getenv("MIMO_API_URL", "https://token-plan-cn.xiaomimimo.com/v1/chat/completions")
 MIMO_API_KEY = os.getenv("MIMO_API_KEY")
 MIMO_TEXT_MODEL = os.getenv("MIMO_TEXT_MODEL", "mimo-v2.5-pro")
 MIMO_MULTIMODAL_MODEL = os.getenv("MIMO_MULTIMODAL_MODEL", "mimo-v2.5")
 MIMO_TIMEOUT = int(os.getenv("MIMO_TIMEOUT", "180"))
 MIMO_SUMMARY_TOKENS = int(os.getenv("MIMO_SUMMARY_TOKENS", "4096"))
 MIMO_EXTRACT_TOKENS = int(os.getenv("MIMO_EXTRACT_TOKENS", "4096"))
+MIMO_CHAPTER_MARK_TOKENS = int(os.getenv("MIMO_CHAPTER_MARK_TOKENS", "65536"))
 MIMO_STREAM_SUMMARY = os.getenv("MIMO_STREAM_SUMMARY", "true").lower() in {"1", "true", "yes"}
 ASR_TRANSCRIBE_URL = os.getenv("ASR_TRANSCRIBE_URL", "http://127.0.0.1:9553/transcribe")
 ASR_TRANSCRIBE_STREAM_URL = os.getenv("ASR_TRANSCRIBE_STREAM_URL", "http://127.0.0.1:9553/transcribe_stream")
@@ -68,6 +70,19 @@ def _docx2text(filepath):
     return alltext.strip()
 
 
+def _txt2text(filepath):
+    """从 TXT 文件读取文本，兼容常见编码。"""
+    encodings = ("utf-8-sig", "utf-8", "gb18030", "gbk", "big5")
+    last_error = None
+    for encoding in encodings:
+        try:
+            with open(filepath, "r", encoding=encoding) as f:
+                return f.read().strip()
+        except UnicodeDecodeError as exc:
+            last_error = exc
+    raise UnicodeDecodeError("txt", b"", 0, 1, f"无法识别 TXT 文件编码: {last_error}")
+
+
 def extract_text_from_file(filepath):
     """根据文件类型提取或理解内容，作为后续生成思维导图的原始文本。"""
     ext = os.path.splitext(filepath)[1].lower()
@@ -76,6 +91,8 @@ def extract_text_from_file(filepath):
         return text or _describe_pdf_with_fallback(filepath)
     if ext == ".docx":
         return _docx2text(filepath)
+    if ext == ".txt":
+        return _txt2text(filepath)
     if ext in PRESENTATION_EXTENSIONS:
         return _pptx2text(filepath)
     if ext in SPREADSHEET_EXTENSIONS:
@@ -86,7 +103,7 @@ def extract_text_from_file(filepath):
         return _transcribe_media_with_asr(filepath)
     if ext in VIDEO_EXTENSIONS:
         return _transcribe_media_with_asr(filepath)
-    raise ValueError("不支持的文件格式，请上传 PDF、DOCX、PPTX、XLSX、CSV、TSV、图片、音频或视频文件。")
+    raise ValueError("不支持的文件格式，请上传 PDF、DOCX、TXT、PPTX、XLSX、CSV、TSV、图片、音频或视频文件。")
 
 
 def extract_text_stream(filepath):
@@ -97,6 +114,9 @@ def extract_text_stream(filepath):
         return
     if ext == ".docx":
         yield from _docx2text_stream(filepath)
+        return
+    if ext == ".txt":
+        yield from _txt2text_stream(filepath)
         return
     if ext in PRESENTATION_EXTENSIONS:
         yield from _chunk_text(_pptx2text(filepath))
@@ -110,7 +130,7 @@ def extract_text_stream(filepath):
     if ext in AUDIO_EXTENSIONS or ext in VIDEO_EXTENSIONS:
         yield from _transcribe_media_with_asr_stream(filepath)
         return
-    raise ValueError("不支持的文件格式，请上传 PDF、DOCX、PPTX、XLSX、CSV、TSV、图片、音频或视频文件。")
+    raise ValueError("不支持的文件格式，请上传 PDF、DOCX、TXT、PPTX、XLSX、CSV、TSV、图片、音频或视频文件。")
 
 
 def _pdf2text_stream(filepath):
@@ -131,6 +151,10 @@ def _docx2text_stream(filepath):
         text = para.text.strip()
         if text:
             yield f"{text}\n"
+
+
+def _txt2text_stream(filepath):
+    yield from _chunk_text(_txt2text(filepath))
 
 
 def _xml_texts(xml_bytes):
@@ -498,6 +522,86 @@ def summarize_text_stream(text):
         raise RuntimeError(f"MiMo LLM 处理失败: {e}") from e
 
 
+def summarize_book_markdown_stream(text):
+    """
+    为超长书籍生成一份完整的大 Markdown。
+    约定：全文只有一个 # 根标题；每个后续独立脑图的入口必须是 ##。
+    """
+    messages = [
+        {"role": "system", "content": MARKMAP_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": (
+                "请把下面的完整书籍/长文整理成一份可用于 Markmap 的完整 Markdown 思维导图文档。\n"
+                "必须遵守：\n"
+                "1. 全文只能有一个一级标题，用 # 表示总标题。\n"
+                "2. 每个适合单独生成一张思维导图的章节或主题，必须用 ## 作为标题。\n"
+                "3. ## 下面的层级从 ###、#### 继续展开，不要跳级。\n"
+                "4. 尽量覆盖原文所有主要章节，不要只输出前几章。\n"
+                "5. 只输出 Markdown，不要输出解释。\n\n"
+                f"{text}"
+            ),
+        },
+    ]
+
+    try:
+        if MIMO_STREAM_SUMMARY:
+            yield from _iter_mimo_chat_stream(messages, MIMO_TEXT_MODEL, max(MIMO_CHAPTER_MARK_TOKENS, MIMO_SUMMARY_TOKENS))
+        else:
+            content = _call_mimo_chat(messages, MIMO_TEXT_MODEL, max(MIMO_CHAPTER_MARK_TOKENS, MIMO_SUMMARY_TOKENS))
+            if content:
+                yield content
+    except requests.exceptions.RequestException as e:
+        print(f"Error calling MiMo API: {e}")
+        raise RuntimeError(f"无法连接到 MiMo LLM 服务: {e}") from e
+    except Exception as e:
+        print(f"Error processing MiMo book response: {e}")
+        raise RuntimeError(f"MiMo LLM 处理失败: {e}") from e
+
+
+def split_markdown_by_h2(markdown_content, min_chars=1):
+    """
+    按大 Markdown 中的 ## 拆分为多个子 Markdown，并把标题等级整体上移：
+    ## -> #, ### -> ##, #### -> ### ...
+    """
+    markdown_content = _clean_markdown(markdown_content).strip()
+    if not markdown_content:
+        return []
+
+    lines = markdown_content.splitlines()
+    h2_indexes = [
+        index for index, line in enumerate(lines)
+        if re.match(r"^##(?!#)\s+\S+", line.strip())
+    ]
+
+    if not h2_indexes:
+        title = _title_from_chapter_text(markdown_content, "第 1 部分")
+        return [{"title": re.sub(r"^#+\s*", "", title).strip(), "markdown": markdown_content}]
+
+    sections = []
+    for position, start in enumerate(h2_indexes):
+        end = h2_indexes[position + 1] if position + 1 < len(h2_indexes) else len(lines)
+        section_lines = lines[start:end]
+        upgraded_lines = []
+        for line in section_lines:
+            upgraded = re.sub(r"^(#{2,6})(\s+)", lambda match: match.group(1)[1:] + match.group(2), line)
+            upgraded_lines.append(upgraded)
+        section_md = "\n".join(upgraded_lines).strip()
+        if len(section_md) < min_chars:
+            continue
+        title = _title_from_chapter_text(section_md, f"第 {len(sections) + 1} 部分")
+        title = re.sub(r"^#+\s*", "", title).strip() or f"第 {len(sections) + 1} 部分"
+        sections.append({
+            "title": title[:80],
+            "markdown": section_md,
+        })
+
+    if not sections:
+        title = _title_from_chapter_text(markdown_content, "第 1 部分")
+        sections.append({"title": re.sub(r"^#+\s*", "", title).strip(), "markdown": markdown_content})
+    return sections
+
+
 def _truncate_text(text, max_chars):
     if len(text) <= max_chars:
         return text
@@ -509,6 +613,7 @@ def _truncate_text(text, max_chars):
 def _chapter_heading_candidates(text):
     patterns = [
         r"^\s*(第[一二三四五六七八九十百千万零〇两\d]+[章节篇部卷][^\n]{0,80})\s*$",
+        r"^\s*([一二三四五六七八九十]+、[^\n]{2,80})\s*$",
         r"^\s*(Chapter\s+\d+[^\n]{0,80})\s*$",
         r"^\s*(CHAPTER\s+\d+[^\n]{0,80})\s*$",
     ]
@@ -517,81 +622,257 @@ def _chapter_heading_candidates(text):
         title = next((group for group in match.groups() if group), "").strip()
         if title:
             candidates.append({"title": title, "start": match.start()})
-    deduped = []
-    seen = set()
+    by_title = {}
     for item in candidates:
-        key = (item["title"], item["start"])
-        if key not in seen:
+        key = re.sub(r"\s+", "", item["title"]).lower()
+        by_title.setdefault(key, []).append(item)
+
+    deduped = []
+    for items in by_title.values():
+        # 目录中的标题常常会在正文中再次出现；优先保留后一次正文位置。
+        deduped.append(items[-1])
+    return sorted(deduped, key=lambda item: item["start"])
+
+
+def _extract_json_array(content):
+    cleaned = _clean_markdown(content)
+    try:
+        data = json.loads(cleaned)
+    except Exception:
+        start = cleaned.find("[")
+        end = cleaned.rfind("]")
+        if start == -1 or end == -1 or end <= start:
+            raise
+        data = json.loads(cleaned[start:end + 1])
+    if not isinstance(data, list):
+        raise ValueError("LLM 未返回 JSON 数组")
+    return data
+
+
+def _line_numbered_text(text):
+    lines = text.splitlines()
+    return lines, "\n".join(f"{index}: {line}" for index, line in enumerate(lines, start=1))
+
+
+def _title_from_chapter_text(text, fallback):
+    for line in text.splitlines():
+        cleaned = re.sub(r"\s+", " ", line).strip()
+        if cleaned:
+            return cleaned[:80]
+    return fallback
+
+
+def _normalize_line_plan(raw_plan, total_lines):
+    normalized = []
+    for item in raw_plan:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title", "")).strip()
+        try:
+            start_line = int(item.get("start_line"))
+            end_line = int(item.get("end_line"))
+        except (TypeError, ValueError):
+            continue
+        if not title:
+            continue
+        start_line = max(1, min(total_lines, start_line))
+        end_line = max(1, min(total_lines, end_line))
+        if end_line < start_line:
+            start_line, end_line = end_line, start_line
+        normalized.append({"title": title, "start_line": start_line, "end_line": end_line})
+
+    normalized.sort(key=lambda item: (item["start_line"], item["end_line"]))
+    deduped = []
+    for item in normalized:
+        if deduped and item["start_line"] <= deduped[-1]["end_line"]:
+            if item["end_line"] <= deduped[-1]["end_line"]:
+                continue
+            item["start_line"] = deduped[-1]["end_line"] + 1
+        if item["start_line"] <= item["end_line"]:
             deduped.append(item)
-            seen.add(key)
     return deduped
 
 
-def _plan_book_chapters_with_llm(text, candidates):
-    candidate_text = "\n".join(f"- {item['title']}" for item in candidates[:120])
-    preview = _truncate_text(text, 36000)
+def _chapter_candidates_to_line_plan(text, candidates):
+    if len(candidates) < 2:
+        return []
+    line_starts = [0]
+    for match in re.finditer(r"\n", text):
+        line_starts.append(match.end())
+
+    def offset_to_line(offset):
+        lo, hi = 0, len(line_starts)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if line_starts[mid] <= offset:
+                lo = mid + 1
+            else:
+                hi = mid
+        return max(1, lo)
+
+    selected = sorted(candidates, key=lambda item: item["start"])
+    total_lines = len(text.splitlines())
+    plan = []
+    for index, item in enumerate(selected):
+        start_line = offset_to_line(item["start"])
+        if index + 1 < len(selected):
+            end_line = offset_to_line(selected[index + 1]["start"]) - 1
+        else:
+            end_line = total_lines
+        if end_line >= start_line:
+            plan.append({"title": item["title"], "start_line": start_line, "end_line": end_line})
+    return plan
+
+
+def _supplement_line_plan_with_candidates(text, line_plan, candidates):
+    total_lines = len(text.splitlines())
+    existing = _normalize_line_plan(line_plan, total_lines)
+    candidate_plan = _chapter_candidates_to_line_plan(text, candidates)
+    if not candidate_plan:
+        return existing
+
+    if len(candidate_plan) > len(existing):
+        return candidate_plan
+
+    merged = list(existing)
+    for candidate in candidate_plan:
+        covered = any(
+            item["start_line"] <= candidate["start_line"] <= item["end_line"]
+            or candidate["start_line"] <= item["start_line"] <= candidate["end_line"]
+            for item in merged
+        )
+        if not covered:
+            merged.append(candidate)
+    return _normalize_line_plan(merged, total_lines)
+
+
+def _plan_book_chapters_with_line_index(text, candidates):
+    lines, numbered_text = _line_numbered_text(text)
+    candidate_text = "\n".join(f"- {item['title']}" for item in candidates[:160])
     messages = [
         {
             "role": "system",
-            "content": "你是专业图书编辑。请根据书籍文本和候选标题，识别适合分别生成思维导图的章节。只输出 JSON 数组，数组元素包含 title 字段。",
+            "content": (
+                "你是专业图书编辑。你的任务是用行索引法切分书籍章节。"
+                "必须只输出 JSON 数组，不要输出解释。数组元素格式为："
+                '{"title":"章节名","start_line":1,"end_line":150}。'
+            ),
         },
         {
             "role": "user",
             "content": (
-                "请为这本书规划章节切分。优先使用真实章标题，不要把小节、页眉页脚、目录项当作章节。\n\n"
-                f"候选标题：\n{candidate_text or '无'}\n\n"
-                f"书籍文本预览：\n{preview}"
+                "下面是提取出的全书原始文本，每一行前面都有 1-based 行号。\n"
+                "请找出每一个真正适合单独生成思维导图的章节，并给出章节起止行号。\n"
+                "要求：\n"
+                "1. start_line 必须是该章节正文标题所在行或正文开始行。\n"
+                "2. end_line 必须是该章节最后一行，通常是下一章 start_line 的前一行。\n"
+                "3. 不要把目录页里的标题当作章节；如果同一标题在目录和正文都出现，选择正文位置。\n"
+                "4. 不要遗漏主要章节；按原文出现顺序输出。\n"
+                "5. 只输出 JSON 数组。\n\n"
+                f"候选章标题（仅供参考，仍以行号文本为准）：\n{candidate_text or '无'}\n\n"
+                f"全文行号文本：\n{numbered_text}"
             ),
         },
     ]
-    content = _call_mimo_chat(messages, MIMO_TEXT_MODEL, min(MIMO_SUMMARY_TOKENS, 2048))
-    content = _clean_markdown(content)
+    content = _call_mimo_chat(messages, MIMO_TEXT_MODEL, min(MIMO_SUMMARY_TOKENS, 4096))
+    raw_plan = _extract_json_array(content)
+    return _normalize_line_plan(raw_plan, len(lines))
+
+
+def split_book_by_line_plan(text, line_plan, min_chars=120):
+    lines = text.splitlines()
+    chapters = []
+    for item in _normalize_line_plan(line_plan, len(lines)):
+        start = item["start_line"] - 1
+        end = item["end_line"]
+        chapter_text = "\n".join(lines[start:end]).strip()
+        if len(chapter_text) >= min_chars:
+            chapters.append({
+                "title": item["title"],
+                "text": chapter_text,
+                "start_line": item["start_line"],
+                "end_line": item["end_line"],
+            })
+    return chapters
+
+
+def plan_book_chapters_by_line_index(text):
+    candidates = _chapter_heading_candidates(text)
+    llm_plan = []
     try:
-        data = json.loads(content)
-        titles = [item.get("title", "").strip() for item in data if isinstance(item, dict)]
-        return [title for title in titles if title]
-    except Exception:
-        titles = []
-        for line in content.splitlines():
-            line = re.sub(r"^\s*[-*\d.、\]]+\s*", "", line).strip()
-            line = line.strip('"“”')
-            if line:
-                titles.append(line)
-        return titles
+        llm_plan = _plan_book_chapters_with_line_index(text, candidates)
+    except Exception as exc:
+        print(f"[Warning] LLM 行索引章节规划失败，使用规则切分: {exc}")
+
+    final_plan = _supplement_line_plan_with_candidates(text, llm_plan, candidates)
+    if not final_plan:
+        final_plan = _chapter_candidates_to_line_plan(text, candidates)
+
+    chapters = split_book_by_line_plan(text, final_plan)
+    if chapters:
+        return {
+            "llm_plan": llm_plan,
+            "final_plan": final_plan,
+            "chapters": chapters,
+        }
+
+    chunk_size = 45000
+    lines = text.splitlines()
+    chapters = []
+    buffer = []
+    length = 0
+    start_line = 1
+    current_line = 1
+    for paragraph in re.split(r"\n{2,}", text):
+        paragraph_lines = paragraph.count("\n") + 1
+        if length + len(paragraph) > chunk_size and buffer:
+            end_line = max(start_line, current_line - 1)
+            chapters.append({
+                "title": f"第 {len(chapters) + 1} 部分",
+                "text": "\n\n".join(buffer).strip(),
+                "start_line": start_line,
+                "end_line": end_line,
+            })
+            buffer = []
+            length = 0
+            start_line = current_line
+        buffer.append(paragraph)
+        length += len(paragraph)
+        current_line += paragraph_lines + 1
+    if buffer:
+        chapters.append({
+            "title": f"第 {len(chapters) + 1} 部分",
+            "text": "\n\n".join(buffer).strip(),
+            "start_line": start_line,
+            "end_line": len(lines),
+        })
+
+    final_plan = [
+        {"title": chapter["title"], "start_line": chapter["start_line"], "end_line": chapter["end_line"]}
+        for chapter in chapters
+    ]
+    return {"llm_plan": llm_plan, "final_plan": final_plan, "chapters": chapters}
 
 
 def split_book_into_chapters(text):
+    planned = plan_book_chapters_by_line_index(text)
+    if planned["chapters"]:
+        return planned["chapters"]
+
     candidates = _chapter_heading_candidates(text)
-    llm_titles = []
     try:
-        llm_titles = _plan_book_chapters_with_llm(text, candidates)
-    except Exception as exc:
-        print(f"[Warning] LLM 章节规划失败，使用规则切分: {exc}")
-
-    selected = candidates
-    if llm_titles and candidates:
-        matched = []
-        for title in llm_titles:
-            compact_title = re.sub(r"\s+", "", title).lower()
-            for item in candidates:
-                compact_candidate = re.sub(r"\s+", "", item["title"]).lower()
-                if compact_title in compact_candidate or compact_candidate in compact_title:
-                    matched.append(item)
-                    break
-        if len(matched) >= 2:
-            selected = matched
-
-    if len(selected) >= 2:
-        selected = sorted(selected, key=lambda item: item["start"])
-        chapters = []
-        for index, item in enumerate(selected):
-            start = item["start"]
-            end = selected[index + 1]["start"] if index + 1 < len(selected) else len(text)
-            chapter_text = text[start:end].strip()
-            if len(chapter_text) >= 200:
-                chapters.append({"title": item["title"], "text": chapter_text})
-        if chapters:
+        line_plan = _plan_book_chapters_with_line_index(text, candidates)
+        line_plan = _supplement_line_plan_with_candidates(text, line_plan, candidates)
+        chapters = split_book_by_line_plan(text, line_plan)
+        if len(chapters) >= 2:
             return chapters
+    except Exception as exc:
+        print(f"[Warning] LLM 行索引章节规划失败，使用规则切分: {exc}")
+
+    candidate_plan = _chapter_candidates_to_line_plan(text, candidates)
+    chapters = split_book_by_line_plan(text, candidate_plan)
+    if chapters:
+        return chapters
 
     chunk_size = 45000
     chapters = []
@@ -655,6 +936,27 @@ def summarize_chapter_stream(chapter_title, chapter_text):
     yield from _iter_mimo_chat_stream(messages, MIMO_TEXT_MODEL, MIMO_SUMMARY_TOKENS)
 
 
+def fallback_chapter_markdown(chapter_title, chapter_text, max_items=18):
+    """LLM 章节总结失败时的保底 Markdown，保证每个章节都有脑图。"""
+    lines = []
+    for raw_line in chapter_text.splitlines():
+        line = re.sub(r"\s+", " ", raw_line).strip()
+        if not line or line == chapter_title:
+            continue
+        if len(line) < 8:
+            continue
+        lines.append(line[:120])
+        if len(lines) >= max_items:
+            break
+
+    if not lines:
+        lines = ["本章节文本已提取，但未能自动生成详细摘要。"]
+
+    md_lines = [f"# {chapter_title}", "## 章节要点"]
+    md_lines.extend(f"- {line}" for line in lines)
+    return "\n".join(md_lines)
+
+
 def _clean_markdown(markdown_content):
     cleaned_md = re.sub(r"<think>.*?</think>", "", markdown_content, flags=re.DOTALL)
     cleaned_md = cleaned_md.strip()
@@ -688,7 +990,23 @@ def generate_mindmap_from_markdown(markdown_content, uid):
         try:
             with open(html_path, "r", encoding="utf-8") as f:
                 html = f.read()
-            style_tag = "<style>body { background: #fff !important; }</style>"
+            style_tag = """
+    <style>
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #fff !important; }
+      #mindmap { width: 100vw !important; height: 100vh !important; }
+    </style>
+    <script>
+      function fitMarkmapSoon() {
+        setTimeout(function() {
+          try {
+            if (window.mm && typeof window.mm.fit === 'function') window.mm.fit();
+          } catch (error) {}
+        }, 120);
+      }
+      window.addEventListener('load', fitMarkmapSoon);
+      window.addEventListener('resize', fitMarkmapSoon);
+    </script>
+"""
             if "<head>" in html:
                 html = html.replace("<head>", f"<head>\n    {style_tag}", 1)
             else:
