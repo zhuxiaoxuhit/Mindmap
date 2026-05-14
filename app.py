@@ -370,6 +370,13 @@ def extraction_steps(meta):
             f"用户提供图片 {filename}",
             "正在进行图片理解",
         ]
+    if source_type == "long_book":
+        return [
+            f"用户上传超长书籍 {filename}",
+            "正在提取全书文本",
+            "正在由 LLM 规划章节",
+            "正在按章节分割内容",
+        ]
     return [
         f"用户上传文档 {filename}",
         "正在提取文档文本",
@@ -448,7 +455,9 @@ def upload_document():
             filename = safe_upload_filename(file.filename)
             filepath = os.path.join(app.config['UPLOAD_FOLDER'], f"{uid}_{filename}")
             file.save(filepath)
-            source_type = file_kind(filename)
+            source_type = "long_book" if input_mode == "ebook" else file_kind(filename)
+            if source_type == "long_book" and os.path.splitext(filename)[1].lower().lstrip(".") not in {"pdf", "docx"}:
+                return jsonify({"error": "超长书籍仅支持 PDF 或 DOCX 文件"}), 400
             timestamp = os.path.getmtime(filepath)
 
         metadata = load_metadata()
@@ -573,6 +582,50 @@ def stream_summary(uid):
 
         try:
             yield sse_event({'event': 'step', 'message': '正在进行 md 生成'})
+            if metadata[uid].get("source_type") == "long_book":
+                chapters = llm_processor.split_book_into_chapters(text_content)
+                if not chapters:
+                    raise RuntimeError("未能从超长书籍中切分出有效章节。")
+                yield sse_event({'event': 'book_plan', 'chapters': [chapter["title"] for chapter in chapters]})
+
+                html_urls = []
+                for index, chapter in enumerate(chapters, start=1):
+                    chapter_uid = f"{uid}/chapter-{index:03d}"
+                    chapter_title = chapter["title"] or f"第 {index} 章"
+                    chapter_chunks = llm_processor.split_chapter_text(chapter["text"])
+                    yield sse_event({
+                        'event': 'chapter_start',
+                        'index': index,
+                        'title': chapter_title,
+                        'chunks': len(chapter_chunks),
+                    })
+                    chapter_summary = ""
+                    for chunk in llm_processor.summarize_chapter_stream(chapter_title, chapter["text"]):
+                        chapter_summary += chunk
+                        yield sse_event({
+                            'event': 'chapter_summary',
+                            'index': index,
+                            'content': chunk,
+                        })
+                    yield sse_event({'event': 'chapter_summary_end', 'index': index})
+
+                    yield sse_event({'event': 'step', 'message': f'正在生成《{chapter_title}》思维导图'})
+                    html_relative_path = llm_processor.generate_mindmap_from_markdown(chapter_summary, chapter_uid)
+                    html_url = f"/static/generated_files/{html_relative_path}"
+                    html_urls.append({"title": chapter_title, "url": html_url})
+                    yield sse_event({
+                        'event': 'chapter_mindmap',
+                        'index': index,
+                        'title': chapter_title,
+                        'html_url': html_url,
+                    })
+
+                metadata[uid]['status'] = 'processed'
+                metadata[uid]['chapters'] = html_urls
+                save_metadata(metadata)
+                yield sse_event({'event': 'end', 'html_urls': html_urls})
+                return
+
             yield sse_event({'event': 'summary_start'})
             for chunk in llm_processor.summarize_text_stream(text_content):
                 full_summary += chunk
@@ -674,6 +727,27 @@ def get_file_data(uid):
     try:
         with open(os.path.join(user_dir, "content.txt"), 'r', encoding='utf-8') as f:
             text_content = f.read()
+        if metadata[uid].get("source_type") == "long_book":
+            chapters = metadata[uid].get("chapters", [])
+            chapter_payload = []
+            for index, chapter in enumerate(chapters, start=1):
+                chapter_dir = os.path.join(user_dir, f"chapter-{index:03d}")
+                md_path = os.path.join(chapter_dir, "summary.md")
+                md_content = ""
+                if os.path.exists(md_path):
+                    with open(md_path, "r", encoding="utf-8") as f:
+                        md_content = f.read()
+                chapter_payload.append({
+                    "index": index,
+                    "title": chapter.get("title", f"章节 {index}"),
+                    "md_content": md_content,
+                    "html_path": chapter.get("url", f"/static/generated_files/{uid}/chapter-{index:03d}/mindmap.html"),
+                })
+            return jsonify({
+                "text_content": text_content,
+                "chapters": chapter_payload,
+            })
+
         with open(os.path.join(user_dir, "summary.md"), 'r', encoding='utf-8') as f:
             md_content = f.read()
         

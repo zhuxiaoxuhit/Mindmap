@@ -1,0 +1,423 @@
+{
+  "nodeData": {
+    "id": "root",
+    "topic": "2026年工程管理硕士会议活动",
+    "children": [
+      {
+        "id": "root-1",
+        "topic": "会议概述",
+        "children": [],
+        "side": "right"
+      },
+      {
+        "id": "root-2",
+        "topic": "**目的**",
+        "children": [
+          {
+            "id": "root-2-1",
+            "topic": "贯彻落实《学位法》",
+            "children": []
+          },
+          {
+            "id": "root-2-2",
+            "topic": "宣贯执行《工程管理硕士申请学位实践成果基本要求（试行）》",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-3",
+        "topic": "**会议类型**",
+        "children": [
+          {
+            "id": "root-3-1",
+            "topic": "评审专家研讨会 (5月22-23日)",
+            "children": []
+          },
+          {
+            "id": "root-3-2",
+            "topic": "工程管理实践教学与成果交流展示会（第二期） (5月23日下午)",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-4",
+        "topic": "评审专家研讨会",
+        "children": [],
+        "side": "left"
+      },
+      {
+        "id": "root-5",
+        "topic": "**会议时间**",
+        "children": [
+          {
+            "id": "root-5-1",
+            "topic": "2026年5月22日-23日",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-6",
+        "topic": "**会议内容**",
+        "children": [
+          {
+            "id": "root-6-1",
+            "topic": "《学位论文与申请学位实践成果基本要求》文件研讨",
+            "children": []
+          },
+          {
+            "id": "root-6-2",
+            "topic": "四类报告典型案例分析与研讨",
+            "children": []
+          },
+          {
+            "id": "root-6-3",
+            "topic": "案例成果评价结果分析",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-7",
+        "topic": "**参会人员** (优先序)",
+        "children": [
+          {
+            "id": "root-7-1",
+            "topic": "北京及周边省市论文评审专家库教师",
+            "children": []
+          },
+          {
+            "id": "root-7-2",
+            "topic": "院校推荐的评审教师",
+            "children": []
+          },
+          {
+            "id": "root-7-3",
+            "topic": "院校推荐的行业评审专家",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-8",
+        "topic": "交流展示会",
+        "children": [],
+        "side": "left"
+      },
+      {
+        "id": "root-9",
+        "topic": "**会议时间**",
+        "children": [
+          {
+            "id": "root-9-1",
+            "topic": "2026年5月23日下午",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-10",
+        "topic": "**会议内容**",
+        "children": [
+          {
+            "id": "root-10-1",
+            "topic": "分类别交流展示与评价",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-11",
+        "topic": "**参会人员**",
+        "children": [
+          {
+            "id": "root-11-1",
+            "topic": "展示会投稿的个人或团队成员",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-12",
+        "topic": "**投稿与材料要求**",
+        "children": [
+          {
+            "id": "root-12-1",
+            "topic": "**成果报告类别** (单选)",
+            "children": [
+              {
+                "id": "root-12-1-1",
+                "topic": "A. 调研报告",
+                "children": []
+              },
+              {
+                "id": "root-12-1-2",
+                "topic": "B. 案例分析报告",
+                "children": []
+              },
+              {
+                "id": "root-12-1-3",
+                "topic": "C. 方案设计报告",
+                "children": []
+              },
+              {
+                "id": "root-12-1-4",
+                "topic": "D. 产品设计报告",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "root-12-2",
+            "topic": "**成果所属领域** (可多选)",
+            "children": [
+              {
+                "id": "root-12-2-1",
+                "topic": "智能制造与工业工程",
+                "children": []
+              },
+              {
+                "id": "root-12-2-2",
+                "topic": "工程建设与项目管理",
+                "children": []
+              },
+              {
+                "id": "root-12-2-3",
+                "topic": "信息技术与数据科学",
+                "children": []
+              },
+              {
+                "id": "root-12-2-4",
+                "topic": "能源交通与物流供应链",
+                "children": []
+              },
+              {
+                "id": "root-12-2-5",
+                "topic": "医疗卫生与公共服务",
+                "children": []
+              },
+              {
+                "id": "root-12-2-6",
+                "topic": "其他",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "root-12-3",
+            "topic": "**材料提交清单**",
+            "children": [
+              {
+                "id": "root-12-3-1",
+                "topic": "主报告全文 (PDF)",
+                "children": []
+              },
+              {
+                "id": "root-12-3-2",
+                "topic": "报名表 (Word)",
+                "children": []
+              },
+              {
+                "id": "root-12-3-3",
+                "topic": "声明与授权书 (签字扫描PDF)",
+                "children": []
+              },
+              {
+                "id": "root-12-3-4",
+                "topic": "演示海报/PPT (PPT/PDF)",
+                "children": []
+              },
+              {
+                "id": "root-12-3-5",
+                "topic": "支撑材料 (选交)",
+                "children": []
+              },
+              {
+                "id": "root-12-3-6",
+                "topic": "演示视频 (选交)",
+                "children": []
+              },
+              {
+                "id": "root-12-3-7",
+                "topic": "其他展示物 (选填)",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "root-12-4",
+            "topic": "**关键截止日期**",
+            "children": [
+              {
+                "id": "root-12-4-1",
+                "topic": "投稿报名截止: 2026年5月10日",
+                "children": []
+              },
+              {
+                "id": "root-12-4-2",
+                "topic": "材料提交截止: 2026年5月15日",
+                "children": []
+              }
+            ]
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-13",
+        "topic": "会务信息",
+        "children": [],
+        "side": "left"
+      },
+      {
+        "id": "root-14",
+        "topic": "**组织单位**",
+        "children": [
+          {
+            "id": "root-14-1",
+            "topic": "主办：全国工程管理专业学位研究生教育指导委员会",
+            "children": []
+          },
+          {
+            "id": "root-14-2",
+            "topic": "承办：清华大学工程管理硕士教育中心",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-15",
+        "topic": "**会议地点**",
+        "children": [
+          {
+            "id": "root-15-1",
+            "topic": "清华大学校内",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-16",
+        "topic": "**注册与缴费**",
+        "children": [
+          {
+            "id": "root-16-1",
+            "topic": "**评审专家研讨会**",
+            "children": [
+              {
+                "id": "root-16-1-1",
+                "topic": "报名截止：5月15日",
+                "children": []
+              },
+              {
+                "id": "root-16-1-2",
+                "topic": "报名费：2000元",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "root-16-2",
+            "topic": "**交流展示会**",
+            "children": [
+              {
+                "id": "root-16-2-1",
+                "topic": "投稿且入选汇报环节报名费：600元",
+                "children": []
+              },
+              {
+                "id": "root-16-2-2",
+                "topic": "投稿且入选张贴海报环节报名费：200元",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "root-16-3",
+            "topic": "**缴费方式**",
+            "children": [
+              {
+                "id": "root-16-3-1",
+                "topic": "微信/支付宝在线支付",
+                "children": []
+              },
+              {
+                "id": "root-16-3-2",
+                "topic": "线上银行对公汇款",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "root-16-4",
+            "topic": "**发票**",
+            "children": [
+              {
+                "id": "root-16-4-1",
+                "topic": "会后7个工作日内发送电子发票",
+                "children": []
+              }
+            ]
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-17",
+        "topic": "**协议酒店**",
+        "children": [
+          {
+            "id": "root-17-1",
+            "topic": "北京西郊宾馆 (650元/天，含单早)",
+            "children": []
+          },
+          {
+            "id": "root-17-2",
+            "topic": "差旅住宿自理",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-18",
+        "topic": "**联系方式**",
+        "children": [
+          {
+            "id": "root-18-1",
+            "topic": "**通讯地址**：北京清华大学舜德楼122",
+            "children": []
+          },
+          {
+            "id": "root-18-2",
+            "topic": "**内容咨询**：李洋老师 (13910898609)",
+            "children": []
+          },
+          {
+            "id": "root-18-3",
+            "topic": "**会务咨询**：许园园老师 (18612219910)",
+            "children": []
+          },
+          {
+            "id": "root-18-4",
+            "topic": "**邮箱**：mem@tsinghua.edu.cn",
+            "children": []
+          }
+        ],
+        "side": "right"
+      }
+    ]
+  }
+}

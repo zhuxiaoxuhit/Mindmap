@@ -42,7 +42,7 @@
                     <div class="section-label">PDF/文档</div>
                     <button class="nav-item" type="button" data-kind="pdf"><svg><use href="#icon-pdf"></use></svg>PDF</button>
                     <button class="nav-item" type="button" data-kind="doc"><svg><use href="#icon-doc"></use></svg>文档</button>
-                    <button class="nav-item" type="button" data-kind="ebook"><svg><use href="#icon-book"></use></svg>电子书</button>
+                    <button class="nav-item" type="button" data-kind="ebook"><svg><use href="#icon-book"></use></svg>超长书籍</button>
                     <button class="nav-item" type="button" data-kind="paper"><svg><use href="#icon-paper"></use></svg>研究论文</button>
                     <button class="nav-item" type="button" data-kind="slides"><svg><use href="#icon-slides"></use></svg>幻灯片与表格</button>
                 </div>
@@ -225,7 +225,7 @@
                                     <a id="open-link-btn" class="button-link" href="#" target="_blank" rel="noopener">打开</a>
                                 </div>
                             </div>
-                            <a id="mindmap-link" class="link-surface" href="#" target="_blank" rel="noopener"></a>
+                            <div id="mindmap-link" class="link-surface"></div>
                         </div>
                     </section>
                     <section id="stream-indicator" class="timeline-item stream-indicator hidden" aria-live="polite">
@@ -243,6 +243,6 @@
         <button id="close-fullscreen-btn" class="close-fullscreen-btn" type="button">退出全屏</button>
         <iframe id="fullscreen-mindmap-frame" src="about:blank" title="Fullscreen Mindmap"></iframe>
     </div>
-    <script src="{{ url_for('static', filename='js/main.js', v='2026051214') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js', v='2026051410') }}"></script>
 </body>
 </html>

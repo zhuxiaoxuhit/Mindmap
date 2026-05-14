@@ -498,6 +498,163 @@ def summarize_text_stream(text):
         raise RuntimeError(f"MiMo LLM 处理失败: {e}") from e
 
 
+def _truncate_text(text, max_chars):
+    if len(text) <= max_chars:
+        return text
+    head = text[: max_chars // 2]
+    tail = text[-max_chars // 2 :]
+    return f"{head}\n\n...[中间内容已省略，用于章节规划]...\n\n{tail}"
+
+
+def _chapter_heading_candidates(text):
+    patterns = [
+        r"^\s*(第[一二三四五六七八九十百千万零〇两\d]+[章节篇部卷][^\n]{0,80})\s*$",
+        r"^\s*(Chapter\s+\d+[^\n]{0,80})\s*$",
+        r"^\s*(CHAPTER\s+\d+[^\n]{0,80})\s*$",
+    ]
+    candidates = []
+    for match in re.finditer("|".join(patterns), text, flags=re.MULTILINE | re.IGNORECASE):
+        title = next((group for group in match.groups() if group), "").strip()
+        if title:
+            candidates.append({"title": title, "start": match.start()})
+    deduped = []
+    seen = set()
+    for item in candidates:
+        key = (item["title"], item["start"])
+        if key not in seen:
+            deduped.append(item)
+            seen.add(key)
+    return deduped
+
+
+def _plan_book_chapters_with_llm(text, candidates):
+    candidate_text = "\n".join(f"- {item['title']}" for item in candidates[:120])
+    preview = _truncate_text(text, 36000)
+    messages = [
+        {
+            "role": "system",
+            "content": "你是专业图书编辑。请根据书籍文本和候选标题，识别适合分别生成思维导图的章节。只输出 JSON 数组，数组元素包含 title 字段。",
+        },
+        {
+            "role": "user",
+            "content": (
+                "请为这本书规划章节切分。优先使用真实章标题，不要把小节、页眉页脚、目录项当作章节。\n\n"
+                f"候选标题：\n{candidate_text or '无'}\n\n"
+                f"书籍文本预览：\n{preview}"
+            ),
+        },
+    ]
+    content = _call_mimo_chat(messages, MIMO_TEXT_MODEL, min(MIMO_SUMMARY_TOKENS, 2048))
+    content = _clean_markdown(content)
+    try:
+        data = json.loads(content)
+        titles = [item.get("title", "").strip() for item in data if isinstance(item, dict)]
+        return [title for title in titles if title]
+    except Exception:
+        titles = []
+        for line in content.splitlines():
+            line = re.sub(r"^\s*[-*\d.、\]]+\s*", "", line).strip()
+            line = line.strip('"“”')
+            if line:
+                titles.append(line)
+        return titles
+
+
+def split_book_into_chapters(text):
+    candidates = _chapter_heading_candidates(text)
+    llm_titles = []
+    try:
+        llm_titles = _plan_book_chapters_with_llm(text, candidates)
+    except Exception as exc:
+        print(f"[Warning] LLM 章节规划失败，使用规则切分: {exc}")
+
+    selected = candidates
+    if llm_titles and candidates:
+        matched = []
+        for title in llm_titles:
+            compact_title = re.sub(r"\s+", "", title).lower()
+            for item in candidates:
+                compact_candidate = re.sub(r"\s+", "", item["title"]).lower()
+                if compact_title in compact_candidate or compact_candidate in compact_title:
+                    matched.append(item)
+                    break
+        if len(matched) >= 2:
+            selected = matched
+
+    if len(selected) >= 2:
+        selected = sorted(selected, key=lambda item: item["start"])
+        chapters = []
+        for index, item in enumerate(selected):
+            start = item["start"]
+            end = selected[index + 1]["start"] if index + 1 < len(selected) else len(text)
+            chapter_text = text[start:end].strip()
+            if len(chapter_text) >= 200:
+                chapters.append({"title": item["title"], "text": chapter_text})
+        if chapters:
+            return chapters
+
+    chunk_size = 45000
+    chapters = []
+    paragraphs = re.split(r"\n{2,}", text)
+    buffer = []
+    length = 0
+    for paragraph in paragraphs:
+        if length + len(paragraph) > chunk_size and buffer:
+            chapters.append({"title": f"第 {len(chapters) + 1} 部分", "text": "\n\n".join(buffer).strip()})
+            buffer = []
+            length = 0
+        buffer.append(paragraph)
+        length += len(paragraph)
+    if buffer:
+        chapters.append({"title": f"第 {len(chapters) + 1} 部分", "text": "\n\n".join(buffer).strip()})
+    return chapters
+
+
+def split_chapter_text(text, max_chars=18000):
+    paragraphs = re.split(r"\n{2,}", text)
+    chunks = []
+    buffer = []
+    length = 0
+    for paragraph in paragraphs:
+        if length + len(paragraph) > max_chars and buffer:
+            chunks.append("\n\n".join(buffer).strip())
+            buffer = []
+            length = 0
+        buffer.append(paragraph)
+        length += len(paragraph)
+    if buffer:
+        chunks.append("\n\n".join(buffer).strip())
+    return [chunk for chunk in chunks if chunk]
+
+
+def summarize_chapter_stream(chapter_title, chapter_text):
+    chunks = split_chapter_text(chapter_text)
+    if len(chunks) <= 1:
+        prompt_text = chapter_text
+    else:
+        chunk_summaries = []
+        for index, chunk in enumerate(chunks, start=1):
+            messages = [
+                {"role": "system", "content": "你是专业读书笔记编辑。请把章节片段整理成结构化要点，保留关键概念、论点、人物、事件、结论。"},
+                {"role": "user", "content": f"章节《{chapter_title}》第 {index}/{len(chunks)} 块内容如下，请输出结构化要点：\n\n{chunk}"},
+            ]
+            chunk_summaries.append(_call_mimo_chat(messages, MIMO_TEXT_MODEL, min(MIMO_SUMMARY_TOKENS, 2048)))
+        prompt_text = "\n\n".join(chunk_summaries)
+
+    messages = [
+        {"role": "system", "content": MARKMAP_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": (
+                f"请为书籍章节《{chapter_title}》生成可用于 Markmap 的 Markdown 思维导图。\n"
+                "根节点必须是章节标题；一级分支控制在 5-8 个；不要总结其他章节。\n\n"
+                f"{prompt_text}"
+            ),
+        },
+    ]
+    yield from _iter_mimo_chat_stream(messages, MIMO_TEXT_MODEL, MIMO_SUMMARY_TOKENS)
+
+
 def _clean_markdown(markdown_content):
     cleaned_md = re.sub(r"<think>.*?</think>", "", markdown_content, flags=re.DOTALL)
     cleaned_md = cleaned_md.strip()

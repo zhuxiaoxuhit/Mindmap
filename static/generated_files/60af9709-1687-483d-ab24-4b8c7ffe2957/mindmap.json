@@ -1,0 +1,197 @@
+{
+  "nodeData": {
+    "id": "root",
+    "topic": "第一届工程管理实践教学与成果交流展示会（第二期）",
+    "children": [
+      {
+        "id": "root-1",
+        "topic": "关键时间节点",
+        "children": [],
+        "side": "left"
+      },
+      {
+        "id": "root-2",
+        "topic": "投稿报名截止",
+        "children": [
+          {
+            "id": "root-2-1",
+            "topic": "时间：2026年5月6日 24:00",
+            "children": []
+          },
+          {
+            "id": "root-2-2",
+            "topic": "方式：通过指定链接在线注册",
+            "children": []
+          },
+          {
+            "id": "root-2-3",
+            "topic": "后续：组委会将联系作者并提供参展编号",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-3",
+        "topic": "材料提交截止",
+        "children": [
+          {
+            "id": "root-3-1",
+            "topic": "时间：2026年5月10日 24:00",
+            "children": []
+          },
+          {
+            "id": "root-3-2",
+            "topic": "方式：通过指定邮箱提交",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-4",
+        "topic": "报名与提交流程",
+        "children": [],
+        "side": "left"
+      },
+      {
+        "id": "root-5",
+        "topic": "在线注册报名",
+        "children": [
+          {
+            "id": "root-5-1",
+            "topic": "访问链接：https://v.wjx.cn/vm/r3SU9sE.aspx#",
+            "children": []
+          },
+          {
+            "id": "root-5-2",
+            "topic": "目的：获取组委会分配的参展编号",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-6",
+        "topic": "提交全部材料",
+        "children": [
+          {
+            "id": "root-6-1",
+            "topic": "邮箱：mem@tsinghua.edu.cn",
+            "children": []
+          },
+          {
+            "id": "root-6-2",
+            "topic": "要求：将所有材料打包为 .ZIP 或 .RAR 文件发送",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-7",
+        "topic": "需要填写的信息",
+        "children": [],
+        "side": "right"
+      },
+      {
+        "id": "root-8",
+        "topic": "一、 基本信息",
+        "children": [
+          {
+            "id": "root-8-1",
+            "topic": "报告标题等核心字段",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-9",
+        "topic": "二、 作者信息",
+        "children": [
+          {
+            "id": "root-9-1",
+            "topic": "作者姓名、单位、联系方式等",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-10",
+        "topic": "三、 成果核心信息",
+        "children": [
+          {
+            "id": "root-10-1",
+            "topic": "摘要、关键词、成果类型等",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-11",
+        "topic": "四、 材料提交清单",
+        "children": [
+          {
+            "id": "root-11-1",
+            "topic": "文件命名要求：【报告编号_报告标题】",
+            "children": []
+          },
+          {
+            "id": "root-11-2",
+            "topic": "附件内容：根据清单准备文档、图片、视频等",
+            "children": []
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-12",
+        "topic": "声明与授权",
+        "children": [],
+        "side": "right"
+      },
+      {
+        "id": "root-13",
+        "topic": "1. 原创性声明",
+        "children": [
+          {
+            "id": "root-13-1",
+            "topic": "声明内容：成果的原创性、引用的规范性、不涉密、信息真实性。",
+            "children": []
+          },
+          {
+            "id": "root-13-2",
+            "topic": "签署要求：需签名并填写日期。",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-14",
+        "topic": "2. 成果使用授权",
+        "children": [
+          {
+            "id": "root-14-1",
+            "topic": "授权范围：组委会及主办单位在非商业用途（评审、宣传等）下无偿使用成果内容。",
+            "children": []
+          },
+          {
+            "id": "root-14-2",
+            "topic": "选项：同意或不同意授权。",
+            "children": []
+          },
+          {
+            "id": "root-14-3",
+            "topic": "签署要求：需签名并填写日期。",
+            "children": []
+          }
+        ],
+        "side": "left"
+      }
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "nodeData": {
+    "id": "root",
+    "topic": "第一届工程管理实践教学与成果交流展示会（第二期）投稿指南",
+    "children": [
+      {
+        "id": "root-1",
+        "topic": "会议概述",
+        "children": [
+          {
+            "id": "root-1-1",
+            "topic": "基本信息：需填写展会基础信息",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-2",
+        "topic": "时间地点",
+        "children": [
+          {
+            "id": "root-2-1",
+            "topic": "展会名称：第一届工程管理实践教学与成果交流展示会（第二期）",
+            "children": []
+          },
+          {
+            "id": "root-2-2",
+            "topic": "投稿截止时间：2026年5月6日 24:00",
+            "children": []
+          },
+          {
+            "id": "root-2-3",
+            "topic": "原创性声明：",
+            "children": [
+              {
+                "id": "root-2-3-1",
+                "topic": "声明成果为本人独立或团队骨干共同完成",
+                "children": []
+              },
+              {
+                "id": "root-2-3-2",
+                "topic": "承诺引用部分已明确标注",
+                "children": []
+              },
+              {
+                "id": "root-2-3-3",
+                "topic": "不涉及知识产权纠纷及涉密内容",
+                "children": []
+              },
+              {
+                "id": "root-2-3-4",
+                "topic": "需签名并注明日期",
+                "children": []
+              }
+            ]
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-3",
+        "topic": "报名与费用",
+        "children": [
+          {
+            "id": "root-3-1",
+            "topic": "报名方式：通过指定链接在线注册报名",
+            "children": []
+          },
+          {
+            "id": "root-3-2",
+            "topic": "报名表单内容",
+            "children": []
+          }
+        ],
+        "side": "right"
+      },
+      {
+        "id": "root-4",
+        "topic": "材料提交",
+        "children": [
+          {
+            "id": "root-4-1",
+            "topic": "材料提交截止时间：2026年5月10日 24:00",
+            "children": []
+          },
+          {
+            "id": "root-4-2",
+            "topic": "材料提交邮箱：mem@tsinghua.edu.cn",
+            "children": []
+          },
+          {
+            "id": "root-4-3",
+            "topic": "材料提交要求",
+            "children": []
+          },
+          {
+            "id": "root-4-4",
+            "topic": "提交文件格式：必须打包为 ZIP 或 RAR 文件",
+            "children": []
+          },
+          {
+            "id": "root-4-5",
+            "topic": "文件命名规则：【报告编号_报告标题】 (例如: MEM001_智能建造实践报告)",
+            "children": []
+          },
+          {
+            "id": "root-4-6",
+            "topic": "声明与授权",
+            "children": []
+          },
+          {
+            "id": "root-4-7",
+            "topic": "成果使用授权：",
+            "children": [
+              {
+                "id": "root-4-7-1",
+                "topic": "授权组委会在非商业用途（如评审、宣传）下无偿使用成果内容",
+                "children": []
+              },
+              {
+                "id": "root-4-7-2",
+                "topic": "包括摘要、图片、视频等",
+                "children": []
+              },
+              {
+                "id": "root-4-7-3",
+                "topic": "需选择是否同意授权并签名注明日期",
+                "children": []
+              }
+            ]
+          }
+        ],
+        "side": "left"
+      },
+      {
+        "id": "root-5",
+        "topic": "其他事项",
+        "children": [
+          {
+            "id": "root-5-1",
+            "topic": "大会与投稿信息",
+            "children": []
+          },
+          {
+            "id": "root-5-2",
+            "topic": "作者信息：需填写作者个人信息",
+            "children": []
+          },
+          {
+            "id": "root-5-3",
+            "topic": "成果核心信息：需填写实践成果的核心内容",
+            "children": []
+          }
+        ],
+        "side": "right"
+      }
+    ]
+  }
+}

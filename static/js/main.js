@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const heroCopy = document.getElementById('hero-copy');
     const newTaskBtn = document.getElementById('new-task-btn');
     const stepList = document.getElementById('step-list');
+    const timeline = document.querySelector('.timeline');
     const streamIndicator = document.getElementById('stream-indicator');
     const streamIndicatorText = document.getElementById('stream-indicator-text');
     const mindmapFullscreen = document.getElementById('mindmap-fullscreen');
@@ -56,6 +57,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let programmaticScrollUntil = 0;
     let autoCenterPausedByUser = false;
     let currentInputMode = 'home';
+    const chapterPanels = new Map();
 
     const inputModes = {
         home: {
@@ -87,13 +89,13 @@ document.addEventListener('DOMContentLoaded', function() {
             tags: ['支持格式：DOCX']
         },
         ebook: {
-            title: '电子书转思维导图',
-            copy: '上传电子书或长篇文档，提炼章节脉络、核心观点和知识结构。',
+            title: '超长书籍分章节转思维导图',
+            copy: '上传 PDF 或 DOCX 超长书籍，系统会先识别章节，再按章节分块生成多个 Markdown 和思维导图。',
             textarea: false,
             file: true,
             accept: '.pdf,.docx',
-            fileLabel: '上传电子书文件',
-            tags: ['支持格式：PDF', 'DOCX']
+            fileLabel: '上传超长书籍',
+            tags: ['支持格式：PDF', 'DOCX', '按章节生成多个脑图']
         },
         paper: {
             title: '研究论文转思维导图',
@@ -328,6 +330,8 @@ document.addEventListener('DOMContentLoaded', function() {
         panelD.classList.add('hidden');
         panelE.classList.add('hidden');
         panelLink.classList.add('hidden');
+        document.querySelectorAll('.chapter-generated').forEach(element => element.remove());
+        chapterPanels.clear();
         streamIndicator.classList.add('hidden');
         stopRunning();
         setPanelCollapsed(panelC, false);
@@ -415,10 +419,109 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function setMindmapUrl(path) {
         currentMindmapUrl = resolveMindmapUrl(path);
-        mindmapLink.href = currentMindmapUrl;
-        mindmapLink.textContent = currentMindmapUrl;
+        mindmapLink.innerHTML = '';
+        const link = document.createElement('a');
+        link.href = currentMindmapUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = currentMindmapUrl;
+        mindmapLink.appendChild(link);
         openLinkBtn.href = currentMindmapUrl;
         panelLink.classList.remove('hidden');
+    }
+
+    function setMindmapUrls(items) {
+        const urls = items.map(item => ({
+            title: item.title || '章节脑图',
+            url: resolveMindmapUrl(item.url)
+        }));
+        currentMindmapUrl = urls.map(item => `${item.title}: ${item.url}`).join('\n');
+        mindmapLink.removeAttribute('href');
+        mindmapLink.innerHTML = '';
+        urls.forEach(item => {
+            const link = document.createElement('a');
+            link.href = item.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = `${item.title}：${item.url}`;
+            link.style.display = 'block';
+            mindmapLink.appendChild(link);
+        });
+        openLinkBtn.href = urls[0]?.url || '#';
+        panelLink.classList.remove('hidden');
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    function createChapterPanels(index, title, chunks) {
+        if (chapterPanels.has(index)) return chapterPanels.get(index);
+
+        const mdPanel = document.createElement('section');
+        mdPanel.className = 'timeline-item chapter-generated';
+        mdPanel.innerHTML = `
+            <div class="timeline-dot"></div>
+            <div class="timeline-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>Markdown 总结 · ${escapeHtml(title)}</h2>
+                        <span class="panel-state">章节 ${index} · ${chunks || 1} 个内容块</span>
+                    </div>
+                    <div class="panel-actions">
+                        <button type="button" data-action="copy-md">复制</button>
+                        <button type="button" data-action="save-md">保存</button>
+                    </div>
+                </div>
+                <textarea class="text-surface markdown-editor" spellcheck="false"></textarea>
+            </div>
+        `;
+
+        const mapPanel = document.createElement('section');
+        mapPanel.className = 'timeline-item chapter-generated hidden';
+        mapPanel.innerHTML = `
+            <div class="timeline-dot"></div>
+            <div class="timeline-card mindmap-card">
+                <div class="panel-header compact">
+                    <div>
+                        <h2>思维导图 · ${escapeHtml(title)}</h2>
+                        <span class="panel-state">章节 ${index}</span>
+                    </div>
+                    <div class="panel-actions">
+                        <a class="button-link" href="#" target="_blank" rel="noopener" data-action="open-map">打开</a>
+                    </div>
+                </div>
+                <div class="mindmap-frame-wrap">
+                    <iframe src="about:blank" title="Chapter Mindmap Preview"></iframe>
+                </div>
+            </div>
+        `;
+
+        timeline.insertBefore(mdPanel, streamIndicator);
+        timeline.insertBefore(mapPanel, streamIndicator);
+
+        const textarea = mdPanel.querySelector('textarea');
+        mdPanel.querySelector('[data-action="copy-md"]').addEventListener('click', () => copyText(textarea.value, `${title} Markdown`));
+        mdPanel.querySelector('[data-action="save-md"]').addEventListener('click', () => {
+            downloadBlob(textarea.value, `chapter-${String(index).padStart(3, '0')}.md`, 'text/markdown;charset=utf-8');
+            addStep(`《${title}》Markdown 已保存`);
+        });
+
+        const panels = {
+            mdPanel,
+            mapPanel,
+            textarea,
+            iframe: mapPanel.querySelector('iframe'),
+            openLink: mapPanel.querySelector('[data-action="open-map"]')
+        };
+        chapterPanels.set(index, panels);
+        return panels;
     }
 
     function getMindmapSvgElement() {
@@ -479,6 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (sourceType === 'wechat') return 'icon-wechat';
         if (sourceType === 'web') return 'icon-globe';
         if (sourceType === 'manual') return 'icon-text';
+        if (sourceType === 'long_book') return 'icon-book';
         if (sourceType === 'image') return 'icon-image';
         if (sourceType === 'audio') return 'icon-audio';
         if (sourceType === 'video') return 'icon-video';
@@ -556,6 +660,46 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            if (data.event === 'book_plan') {
+                addStep(`章节规划完成：共 ${data.chapters.length} 个章节`);
+                setRunning('正在按章节生成 Markdown 和脑图...');
+                return;
+            }
+
+            if (data.event === 'chapter_start') {
+                const panels = createChapterPanels(data.index, data.title, data.chunks);
+                panels.textarea.value = '';
+                addStep(`开始处理章节 ${data.index}：《${data.title}》`);
+                setRunning(`正在生成《${data.title}》Markdown...`);
+                centerActiveOutput(panels.textarea, true);
+                return;
+            }
+
+            if (data.event === 'chapter_summary') {
+                const panels = createChapterPanels(data.index, `章节 ${data.index}`, 1);
+                panels.textarea.value += data.content;
+                fitTextareaToContent(panels.textarea);
+                panels.textarea.scrollTop = panels.textarea.scrollHeight;
+                setRunning(`正在流式输出章节 ${data.index} Markdown...`);
+                centerActiveOutput(panels.textarea);
+                return;
+            }
+
+            if (data.event === 'chapter_summary_end') {
+                addStep(`章节 ${data.index} Markdown 生成完成`);
+                return;
+            }
+
+            if (data.event === 'chapter_mindmap') {
+                const panels = createChapterPanels(data.index, data.title, 1);
+                panels.mapPanel.classList.remove('hidden');
+                panels.iframe.src = `${data.html_url}?t=${Date.now()}`;
+                panels.openLink.href = resolveMindmapUrl(data.html_url);
+                addStep(`《${data.title}》思维导图生成完成`);
+                centerActiveOutput(panels.iframe, true);
+                return;
+            }
+
             if (data.event === 'summary_start') {
                 setPanelState(mdState, '正在流式输出');
                 mdContent.value = '';
@@ -587,9 +731,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (data.event === 'end') {
                 eventSource.close();
                 currentEventSource = null;
-                panelE.classList.remove('hidden');
-                centerActiveOutput(mindmapFrame, true);
-                if (data.html_url) {
+                if (data.html_urls) {
+                    setMindmapUrls(data.html_urls);
+                    addStep('全部章节思维导图生成完成');
+                    setPanelCollapsed(panelC, true);
+                } else if (data.html_url) {
+                    panelE.classList.remove('hidden');
+                    centerActiveOutput(mindmapFrame, true);
                     mindmapFrame.src = `${data.html_url}?t=${Date.now()}`;
                     setMindmapUrl(data.html_url);
                     applyMdBtn.disabled = false;
@@ -632,14 +780,28 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!response.ok) throw new Error(data.error || '获取文件数据失败');
             currentUid = uid;
             panelC.classList.remove('hidden');
-            panelD.classList.remove('hidden');
-            panelE.classList.remove('hidden');
             textContent.textContent = data.text_content;
-            mdContent.value = data.md_content;
-            fitTextareaToContent(mdContent);
-            mindmapFrame.src = `${data.html_path}?t=${Date.now()}`;
-            setMindmapUrl(data.html_path);
-            applyMdBtn.disabled = false;
+            if (data.chapters) {
+                const links = [];
+                data.chapters.forEach(chapter => {
+                    const panels = createChapterPanels(chapter.index, chapter.title, 1);
+                    panels.textarea.value = chapter.md_content || '';
+                    fitTextareaToContent(panels.textarea);
+                    panels.mapPanel.classList.remove('hidden');
+                    panels.iframe.src = `${chapter.html_path}?t=${Date.now()}`;
+                    panels.openLink.href = resolveMindmapUrl(chapter.html_path);
+                    links.push({ title: chapter.title, url: chapter.html_path });
+                });
+                setMindmapUrls(links);
+            } else {
+                panelD.classList.remove('hidden');
+                panelE.classList.remove('hidden');
+                mdContent.value = data.md_content;
+                fitTextareaToContent(mdContent);
+                mindmapFrame.src = `${data.html_path}?t=${Date.now()}`;
+                setMindmapUrl(data.html_path);
+                applyMdBtn.disabled = false;
+            }
             setPanelState(textState, '已加载');
             setPanelState(mdState, '已加载');
             addStep('历史脑图加载完成');

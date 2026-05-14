@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+    <style>body { background: #fff !important; }</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/index.js"></script><script>((r) => {
+          setTimeout(r);
+        })(() => {
+  const { markmap, mm } = window;
+  const toolbar = new markmap.Toolbar();
+  toolbar.attach(mm);
+  const el = toolbar.render();
+  el.setAttribute("style", "position:absolute;bottom:20px;right:20px");
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"&#x592a;&#x9633;&#x80fd;&#x91c7;&#x6696;","children":[{"content":"&#x57fa;&#x672c;&#x539f;&#x7406;","children":[],"payload":{"tag":"h2","lines":"1,2"}},{"content":"&#x5e94;&#x7528;","children":[{"content":"&#x7cfb;&#x7edf;&#x6784;&#x6210;&#x4e0e;&#x8fd0;&#x884c;&#x903b;&#x8f91;","children":[{"content":"&#x7cfb;&#x7edf;&#x6784;&#x6210;","children":[{"content":"&#x592a;&#x9633;&#x80fd;&#x96c6;&#x70ed;&#x5355;&#x5143;","children":[],"payload":{"tag":"h5","lines":"5,6"}},{"content":"&#x50a8;&#x70ed;&#x5355;&#x5143;","children":[],"payload":{"tag":"h5","lines":"7,8"}},{"content":"&#x5faa;&#x73af;&#x63a7;&#x5236;&#x5355;&#x5143;","children":[{"content":"&#x5faa;&#x73af;&#x6cf5;","children":[],"payload":{"tag":"h6","lines":"10,11"}},{"content":"&#x7ba1;&#x8def;&#x7cfb;&#x7edf;","children":[],"payload":{"tag":"h6","lines":"12,13"}}],"payload":{"tag":"h5","lines":"9,10"}},{"content":"&#x8f85;&#x52a9;&#x4f9b;&#x70ed;&#x5355;&#x5143;","children":[],"payload":{"tag":"h5","lines":"14,15"}},{"content":"&#x672b;&#x7aef;&#x91c7;&#x6696;&#x5355;&#x5143;","children":[],"payload":{"tag":"h5","lines":"16,17"}},{"content":"&#x6c34;&#x6e90;&#x8865;&#x7ed9;&#x5355;&#x5143;","children":[],"payload":{"tag":"h5","lines":"18,19"}}],"payload":{"tag":"h4","lines":"4,5"}},{"content":"&#x8fd0;&#x884c;&#x6d41;&#x7a0b;","children":[],"payload":{"tag":"h4","lines":"20,21"}}],"payload":{"tag":"h3","lines":"3,4"}}],"payload":{"tag":"h2","lines":"2,3"}},{"content":"&#x4f18;&#x70b9;","children":[],"payload":{"tag":"h2","lines":"26,27"}}],"payload":{"tag":"h1","lines":"0,1"}},null)</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会议参与指南</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mind-elixir/dist/style.css">
+  <style>
+    html, body, #map {
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #map {
+      position: fixed;
+      inset: 0;
+    }
+    .fallback {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: #f7f9fc;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .fallback-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .fallback-viewport.dragging {
+      cursor: grabbing;
+    }
+    .fallback-viewport svg {
+      display: block;
+      max-width: none;
+      max-height: none;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .fallback-toolbar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(14px);
+    }
+    .fallback-toolbar button {
+      width: 36px;
+      height: 34px;
+      border: 0;
+      border-radius: 10px;
+      color: #1f2937;
+      background: #eef2f7;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fallback-toolbar button:hover {
+      background: #dfe6f0;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="fallback" class="fallback"></div>
+  <script src="https://cdn.jsdelivr.net/npm/mind-elixir/dist/MindElixir.js"></script>
+  <script>
+    const mindData = {"nodeData": {"id": "root", "topic": "会议参与指南", "children": [{"id": "root-1", "topic": "关键时间节点", "children": [], "side": "left"}, {"id": "root-2", "topic": "**投稿报名截止**: 2026年5月6日 24:00", "children": [], "side": "left"}, {"id": "root-3", "topic": "**材料提交截止**: 2026年5月10日 24:00", "children": [], "side": "right"}, {"id": "root-4", "topic": "报名与材料提交流程", "children": [], "side": "right"}, {"id": "root-5", "topic": "**报名方式**: 通过指定链接在线填写", "children": [{"id": "root-5-1", "topic": "链接: https://v.wjx.cn/vm/r3SU9sE.aspx#", "children": []}], "side": "left"}, {"id": "root-6", "topic": "**材料提交方式**: 通过指定邮箱发送", "children": [{"id": "root-6-1", "topic": "邮箱: mem@tsinghua.edu.cn", "children": []}], "side": "right"}, {"id": "root-7", "topic": "**后续步骤**: 组委会收到报名后，将联系作者并提供唯一的参展编号", "children": [], "side": "left"}, {"id": "root-8", "topic": "报名材料清单", "children": [], "side": "left"}, {"id": "root-9", "topic": "**一、基本信息**", "children": [], "side": "left"}, {"id": "root-10", "topic": "**二、作者信息**", "children": [], "side": "left"}, {"id": "root-11", "topic": "**三、成果核心信息**", "children": [], "side": "right"}, {"id": "root-12", "topic": "**四、材料提交清单**", "children": [{"id": "root-12-1", "topic": "提交要求: 所有材料打包为 **ZIP 或 RAR 文件**", "children": []}, {"id": "root-12-2", "topic": "命名规范: **【报告编号_报告标题】**", "children": []}], "side": "right"}, {"id": "root-13", "topic": "法律声明与授权", "children": [], "side": "right"}, {"id": "root-14", "topic": "**1. 原创性声明**", "children": [{"id": "root-14-1", "topic": "声明成果为本人/团队独立完成", "children": []}, {"id": "root-14-2", "topic": "承诺所有引用均已明确标注", "children": []}, {"id": "root-14-3", "topic": "保证不涉及知识产权纠纷及涉密内容", "children": []}, {"id": "root-14-4", "topic": "承诺信息真实准确", "children": []}], "side": "right"}, {"id": "root-15", "topic": "**2. 成果使用授权**", "children": [{"id": "root-15-1", "topic": "授权组委会及主办单位在**非商业用途**下无偿使用成果内容", "children": []}, {"id": "root-15-2", "topic": "可选项目: □同意授权 或 □不同意授权", "children": [{"id": "root-15-2-1", "topic": "备注: 不同意授权可能影响评审与宣传", "children": []}]}], "side": "left"}]}};
+    const documentTitle = "会议参与指南";
+
+    function textWidth(text) {
+      return Math.max(120, Math.min(320, String(text || '').length * 13 + 42));
+    }
+
+    function flattenLeaves(node, depth, side, rows) {
+      const children = node.children || [];
+      if (!children.length) {
+        rows.push({ node, depth, side });
+        return;
+      }
+      children.forEach(child => flattenLeaves(child, depth + 1, side, rows));
+    }
+
+    function leafCount(nodes) {
+      const rows = [];
+      nodes.forEach(node => flattenLeaves(node, 1, node.side || 'right', rows));
+      return rows.length;
+    }
+
+    function maxDepth(node, depth = 1) {
+      const children = node.children || [];
+      if (!children.length) return depth;
+      return Math.max(...children.map(child => maxDepth(child, depth + 1)));
+    }
+
+    function layoutSide(nodes, side, width, centerY) {
+      const rows = [];
+      nodes.forEach(node => flattenLeaves(node, 1, side, rows));
+      const rowGap = 72;
+      const firstY = centerY - ((rows.length - 1) * rowGap) / 2;
+      const positions = new Map();
+      rows.forEach((row, index) => {
+        const x = side === 'left' ? width / 2 - 260 - (row.depth - 1) * 250 : width / 2 + 260 + (row.depth - 1) * 250;
+        positions.set(row.node.id, { x, y: firstY + index * rowGap });
+      });
+      function placeParents(node, depth) {
+        const children = node.children || [];
+        children.forEach(child => placeParents(child, depth + 1));
+        if (!positions.has(node.id)) {
+          const childPositions = children.map(child => positions.get(child.id)).filter(Boolean);
+          const y = childPositions.length ? childPositions.reduce((sum, p) => sum + p.y, 0) / childPositions.length : centerY;
+          const x = side === 'left' ? width / 2 - 260 - (depth - 1) * 250 : width / 2 + 260 + (depth - 1) * 250;
+          positions.set(node.id, { x, y });
+        }
+      }
+      nodes.forEach(node => placeParents(node, 1));
+      return positions;
+    }
+
+    function escapeXml(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    }
+
+    function createExportSvg() {
+      const root = mindData.nodeData;
+      const leftNodes = (root.children || []).filter(node => node.side === 'left');
+      const rightNodes = (root.children || []).filter(node => node.side !== 'left');
+      const depth = maxDepth(root);
+      const width = Math.max(1400, window.innerWidth || 1400, 620 + depth * 520);
+      const height = Math.max(900, window.innerHeight || 900, Math.max(leafCount(leftNodes), leafCount(rightNodes), 1) * 84 + 220);
+      const positions = new Map();
+      positions.set(root.id, { x: width / 2, y: height / 2 });
+      for (const [key, value] of layoutSide(leftNodes, 'left', width, height / 2)) positions.set(key, value);
+      for (const [key, value] of layoutSide(rightNodes, 'right', width, height / 2)) positions.set(key, value);
+      const lines = [];
+      const nodes = [];
+      const branchPalette = ['#4f46e5', '#0891b2', '#16a34a', '#ea580c', '#be123c', '#7c3aed', '#0f766e', '#ca8a04'];
+      function branchColor(node, parent, depth) {
+        if (depth === 0) return '#111827';
+        const top = depth === 1 ? node : parent;
+        const rootChildren = root.children || [];
+        const index = Math.max(0, rootChildren.findIndex(child => child.id === top.id));
+        return branchPalette[index % branchPalette.length];
+      }
+      function draw(node, parent, depth = 0, inheritedColor = '#4f46e5') {
+        const p = positions.get(node.id);
+        if (!p) return;
+        const w = node.id === root.id ? textWidth(node.topic) + 34 : textWidth(node.topic);
+        const h = node.id === root.id ? 58 : 44;
+        const accent = depth <= 1 ? branchColor(node, parent, depth) : inheritedColor;
+        if (parent) {
+          const pp = positions.get(parent.id);
+          const leftSide = p.x < pp.x;
+          const startX = pp.x + (leftSide ? -textWidth(parent.topic) / 2 : textWidth(parent.topic) / 2);
+          const endX = p.x + (leftSide ? w / 2 : -w / 2);
+          const c1 = startX + (endX - startX) * 0.45;
+          const c2 = startX + (endX - startX) * 0.55;
+          lines.push(`<path d="M ${startX} ${pp.y} C ${c1} ${pp.y}, ${c2} ${p.y}, ${endX} ${p.y}" fill="none" stroke="${accent}" stroke-opacity="0.42" stroke-width="${depth === 1 ? 3 : 2.1}"/>`);
+        }
+        const fill = node.id === root.id ? '#111827' : depth === 1 ? accent : '#ffffff';
+        const stroke = node.id === root.id ? '#111827' : depth === 1 ? accent : '#dbe3ef';
+        const color = node.id === root.id ? '#ffffff' : '#1f2937';
+        const textColor = depth === 1 ? '#ffffff' : color;
+        nodes.push(`<rect x="${p.x - w / 2}" y="${p.y - h / 2}" width="${w}" height="${h}" rx="13" fill="${fill}" stroke="${stroke}" stroke-width="1.4" filter="url(#nodeShadow)"/>`);
+        if (depth > 1) {
+          nodes.push(`<rect x="${p.x - w / 2}" y="${p.y - h / 2}" width="5" height="${h}" rx="2.5" fill="${accent}"/>`);
+        }
+        nodes.push(`<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="${node.id === root.id ? 20 : 15}" font-family="Inter, Arial, sans-serif" font-weight="${node.id === root.id ? 750 : 650}" fill="${textColor}">${escapeXml(node.topic)}</text>`);
+        (node.children || []).forEach(child => draw(child, node, depth + 1, accent));
+      }
+      draw(root, null, 0);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><filter id="nodeShadow" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.12"/></filter></defs><rect width="100%" height="100%" fill="#f7f9fc"/>${lines.join('')}${nodes.join('')}</svg>`;
+    }
+
+    window.exportMindmapSvg = createExportSvg;
+
+    function enableFallbackPanZoom(fallback) {
+      const viewport = fallback.querySelector('.fallback-viewport');
+      const svg = viewport.querySelector('svg');
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function applyTransform() {
+        svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      }
+
+      function fit() {
+        const rect = viewport.getBoundingClientRect();
+        const width = Number(svg.getAttribute('width')) || 1400;
+        const height = Number(svg.getAttribute('height')) || 900;
+        scale = Math.min(rect.width / width, rect.height / height) * 0.94;
+        scale = Math.max(0.18, Math.min(1.25, scale));
+        tx = (rect.width - width * scale) / 2;
+        ty = (rect.height - height * scale) / 2;
+        applyTransform();
+      }
+
+      function zoomAt(clientX, clientY, delta) {
+        const rect = viewport.getBoundingClientRect();
+        const nextScale = Math.max(0.18, Math.min(3, scale * delta));
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        tx = x - ((x - tx) / scale) * nextScale;
+        ty = y - ((y - ty) / scale) * nextScale;
+        scale = nextScale;
+        applyTransform();
+      }
+
+      viewport.addEventListener('wheel', event => {
+        event.preventDefault();
+        zoomAt(event.clientX, event.clientY, event.deltaY < 0 ? 1.12 : 0.88);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', event => {
+        dragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        viewport.classList.add('dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', event => {
+        if (!dragging) return;
+        tx += event.clientX - lastX;
+        ty += event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        applyTransform();
+      });
+
+      function stopDrag(event) {
+        dragging = false;
+        viewport.classList.remove('dragging');
+        if (event?.pointerId) viewport.releasePointerCapture(event.pointerId);
+      }
+
+      viewport.addEventListener('pointerup', stopDrag);
+      viewport.addEventListener('pointercancel', stopDrag);
+      fallback.querySelector('[data-zoom="in"]').addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.16));
+      fallback.querySelector('[data-zoom="out"]').addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 0.86));
+      fallback.querySelector('[data-zoom="fit"]').addEventListener('click', fit);
+      window.addEventListener('resize', fit);
+      fit();
+    }
+
+    function showFallback() {
+      document.getElementById('map').style.display = 'none';
+      const fallback = document.getElementById('fallback');
+      fallback.style.display = 'block';
+      fallback.innerHTML = `
+        <div class="fallback-viewport">${createExportSvg()}</div>
+        <div class="fallback-toolbar" aria-label="思维导图缩放控制">
+          <button type="button" data-zoom="out" title="缩小">−</button>
+          <button type="button" data-zoom="fit" title="适应屏幕">⤢</button>
+          <button type="button" data-zoom="in" title="放大">+</button>
+        </div>
+      `;
+      enableFallbackPanZoom(fallback);
+    }
+
+    function applyDirections(node) {
+      (node.children || []).forEach(child => {
+        if (window.MindElixir) {
+          if (child.side === 'left') child.direction = MindElixir.LEFT;
+          else child.direction = MindElixir.RIGHT;
+        }
+        applyDirections(child);
+      });
+    }
+
+    function initMindElixir() {
+      if (!window.MindElixir) {
+        showFallback();
+        return;
+      }
+      applyDirections(mindData.nodeData);
+      const mind = new MindElixir({
+        el: '#map',
+        direction: MindElixir.SIDE,
+        draggable: true,
+        contextMenu: true,
+        toolBar: true,
+        nodeMenu: true,
+        keypress: true,
+        locale: 'zh_CN',
+      });
+      mind.init(mindData);
+      window.mind = mind;
+      window.document.title = documentTitle;
+      setTimeout(() => {
+        if (typeof mind.toCenter === 'function') mind.toCenter();
+        if (typeof mind.scale === 'function') mind.scale(0.92);
+      }, 80);
+      window.addEventListener('resize', () => {
+        if (typeof mind.toCenter === 'function') setTimeout(() => mind.toCenter(), 80);
+      });
+    }
+
+    window.addEventListener('load', () => {
+      try {
+        initMindElixir();
+      } catch (error) {
+        console.error(error);
+        showFallback();
+      }
+    });
+  </script>
+</body>
+</html>

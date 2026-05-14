@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第一届工程管理实践教学与成果交流展示会（第二期）投稿指南</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mind-elixir/dist/style.css">
+  <style>
+    html, body, #map {
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #map {
+      position: fixed;
+      inset: 0;
+    }
+    .fallback {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: #f7f9fc;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .fallback-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .fallback-viewport.dragging {
+      cursor: grabbing;
+    }
+    .fallback-viewport svg {
+      display: block;
+      max-width: none;
+      max-height: none;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .fallback-toolbar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(14px);
+    }
+    .fallback-toolbar button {
+      width: 36px;
+      height: 34px;
+      border: 0;
+      border-radius: 10px;
+      color: #1f2937;
+      background: #eef2f7;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fallback-toolbar button:hover {
+      background: #dfe6f0;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="fallback" class="fallback"></div>
+  <script src="https://cdn.jsdelivr.net/npm/mind-elixir/dist/MindElixir.js"></script>
+  <script>
+    const mindData = {"nodeData": {"id": "root", "topic": "第一届工程管理实践教学与成果交流展示会（第二期）投稿指南", "children": [{"id": "root-1", "topic": "会议概述", "children": [{"id": "root-1-1", "topic": "基本信息：需填写展会基础信息", "children": []}], "side": "right"}, {"id": "root-2", "topic": "时间地点", "children": [{"id": "root-2-1", "topic": "展会名称：第一届工程管理实践教学与成果交流展示会（第二期）", "children": []}, {"id": "root-2-2", "topic": "投稿截止时间：2026年5月6日 24:00", "children": []}, {"id": "root-2-3", "topic": "原创性声明：", "children": [{"id": "root-2-3-1", "topic": "声明成果为本人独立或团队骨干共同完成", "children": []}, {"id": "root-2-3-2", "topic": "承诺引用部分已明确标注", "children": []}, {"id": "root-2-3-3", "topic": "不涉及知识产权纠纷及涉密内容", "children": []}, {"id": "root-2-3-4", "topic": "需签名并注明日期", "children": []}]}], "side": "right"}, {"id": "root-3", "topic": "报名与费用", "children": [{"id": "root-3-1", "topic": "报名方式：通过指定链接在线注册报名", "children": []}, {"id": "root-3-2", "topic": "报名表单内容", "children": []}], "side": "right"}, {"id": "root-4", "topic": "材料提交", "children": [{"id": "root-4-1", "topic": "材料提交截止时间：2026年5月10日 24:00", "children": []}, {"id": "root-4-2", "topic": "材料提交邮箱：mem@tsinghua.edu.cn", "children": []}, {"id": "root-4-3", "topic": "材料提交要求", "children": []}, {"id": "root-4-4", "topic": "提交文件格式：必须打包为 ZIP 或 RAR 文件", "children": []}, {"id": "root-4-5", "topic": "文件命名规则：【报告编号_报告标题】 (例如: MEM001_智能建造实践报告)", "children": []}, {"id": "root-4-6", "topic": "声明与授权", "children": []}, {"id": "root-4-7", "topic": "成果使用授权：", "children": [{"id": "root-4-7-1", "topic": "授权组委会在非商业用途（如评审、宣传）下无偿使用成果内容", "children": []}, {"id": "root-4-7-2", "topic": "包括摘要、图片、视频等", "children": []}, {"id": "root-4-7-3", "topic": "需选择是否同意授权并签名注明日期", "children": []}]}], "side": "left"}, {"id": "root-5", "topic": "其他事项", "children": [{"id": "root-5-1", "topic": "大会与投稿信息", "children": []}, {"id": "root-5-2", "topic": "作者信息：需填写作者个人信息", "children": []}, {"id": "root-5-3", "topic": "成果核心信息：需填写实践成果的核心内容", "children": []}], "side": "right"}]}};
+    const documentTitle = "第一届工程管理实践教学与成果交流展示会（第二期）投稿指南";
+
+    function cleanTopic(text) {
+      return String(text || '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\*\*|__|`|~~/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function visualLength(text) {
+      return Array.from(String(text || '')).reduce((sum, char) => sum + (/[^\x00-\xff]/.test(char) ? 1.08 : 0.58), 0);
+    }
+
+    function wrapTopic(text, depth) {
+      const source = cleanTopic(text) || '未命名节点';
+      const maxVisual = depth === 0 ? 14 : depth === 1 ? 18 : 22;
+      const rawWords = source.includes(' ') ? source.split(/\s+/) : Array.from(source);
+      const words = [];
+      rawWords.forEach(word => {
+        if (visualLength(word) <= maxVisual) {
+          words.push(word);
+          return;
+        }
+        let piece = '';
+        Array.from(word).forEach(char => {
+          const candidate = `${piece}${char}`;
+          if (piece && visualLength(candidate) > maxVisual) {
+            words.push(piece);
+            piece = char;
+          } else {
+            piece = candidate;
+          }
+        });
+        if (piece) words.push(piece);
+      });
+      const lines = [];
+      let line = '';
+      words.forEach((word, index) => {
+        const joiner = source.includes(' ') && index > 0 ? ' ' : '';
+        const candidate = line ? `${line}${joiner}${word}` : word;
+        if (line && visualLength(candidate) > maxVisual) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = candidate;
+        }
+      });
+      if (line) lines.push(line);
+      return lines.length ? lines.slice(0, 5) : ['未命名节点'];
+    }
+
+    function nodeMetrics(node, depth) {
+      const lines = wrapTopic(node.topic, depth);
+      const maxLine = lines.reduce((max, line) => Math.max(max, visualLength(line)), 0);
+      const width = Math.max(depth === 0 ? 250 : depth === 1 ? 132 : 180, Math.min(depth <= 1 ? 360 : 460, maxLine * 14 + (depth <= 1 ? 54 : 18)));
+      const height = Math.max(depth === 0 ? 76 : depth === 1 ? 44 : 30, lines.length * 20 + (depth <= 1 ? 24 : 12));
+      return { width, height, lines };
+    }
+
+    function flattenLeaves(node, depth, side, rows) {
+      const children = node.children || [];
+      if (!children.length) {
+        rows.push({ node, depth, side });
+        return;
+      }
+      children.forEach(child => flattenLeaves(child, depth + 1, side, rows));
+    }
+
+    function leafCount(nodes) {
+      const rows = [];
+      nodes.forEach(node => flattenLeaves(node, 1, node.side || 'right', rows));
+      return rows.length;
+    }
+
+    function maxDepth(node, depth = 1) {
+      const children = node.children || [];
+      if (!children.length) return depth;
+      return Math.max(...children.map(child => maxDepth(child, depth + 1)));
+    }
+
+    function layoutSide(nodes, side, width, centerY) {
+      const rows = [];
+      nodes.forEach(node => flattenLeaves(node, 1, side, rows));
+      const rowGap = 28;
+      const rowHeights = rows.map(row => nodeMetrics(row.node, row.depth).height);
+      const totalHeight = rowHeights.reduce((sum, value) => sum + value, 0) + Math.max(0, rows.length - 1) * rowGap;
+      let cursorY = centerY - totalHeight / 2;
+      const positions = new Map();
+      rows.forEach((row, index) => {
+        const rowHeight = rowHeights[index];
+        const x = side === 'left' ? width / 2 - 330 - (row.depth - 1) * 340 : width / 2 + 330 + (row.depth - 1) * 340;
+        positions.set(row.node.id, { x, y: cursorY + rowHeight / 2, depth: row.depth });
+        cursorY += rowHeight + rowGap;
+      });
+      function placeParents(node, depth) {
+        const children = node.children || [];
+        children.forEach(child => placeParents(child, depth + 1));
+        if (!positions.has(node.id)) {
+          const childPositions = children.map(child => positions.get(child.id)).filter(Boolean);
+          const y = childPositions.length ? childPositions.reduce((sum, p) => sum + p.y, 0) / childPositions.length : centerY;
+          const x = side === 'left' ? width / 2 - 330 - (depth - 1) * 340 : width / 2 + 330 + (depth - 1) * 340;
+          positions.set(node.id, { x, y, depth });
+        }
+      }
+      nodes.forEach(node => placeParents(node, 1));
+      return positions;
+    }
+
+    function escapeXml(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    }
+
+    function createExportSvg() {
+      const root = mindData.nodeData;
+      const leftNodes = (root.children || []).filter(node => node.side === 'left');
+      const rightNodes = (root.children || []).filter(node => node.side !== 'left');
+      const depth = maxDepth(root);
+      const width = Math.max(1600, window.innerWidth || 1600, 820 + depth * 720);
+      const height = Math.max(940, window.innerHeight || 940, Math.max(leafCount(leftNodes), leafCount(rightNodes), 1) * 104 + 280);
+      const positions = new Map();
+      positions.set(root.id, { x: width / 2, y: height / 2, depth: 0 });
+      for (const [key, value] of layoutSide(leftNodes, 'left', width, height / 2)) positions.set(key, value);
+      for (const [key, value] of layoutSide(rightNodes, 'right', width, height / 2)) positions.set(key, value);
+      const lines = [];
+      const nodes = [];
+      const branchPalette = ['#4f46e5', '#0891b2', '#16a34a', '#ea580c', '#be123c', '#7c3aed', '#0f766e', '#ca8a04'];
+      function branchColor(node, parent, depth) {
+        if (depth === 0) return '#111827';
+        const top = depth === 1 ? node : parent;
+        const rootChildren = root.children || [];
+        const index = Math.max(0, rootChildren.findIndex(child => child.id === top.id));
+        return branchPalette[index % branchPalette.length];
+      }
+      function draw(node, parent, depth = 0, inheritedColor = '#4f46e5') {
+        const p = positions.get(node.id);
+        if (!p) return;
+        const metrics = nodeMetrics(node, depth);
+        const w = metrics.width;
+        const h = metrics.height;
+        const accent = depth <= 1 ? branchColor(node, parent, depth) : inheritedColor;
+        if (parent) {
+          const pp = positions.get(parent.id);
+          const parentMetrics = nodeMetrics(parent, Math.max(0, depth - 1));
+          const leftSide = p.x < pp.x;
+          const startX = pp.x + (leftSide ? -parentMetrics.width / 2 : parentMetrics.width / 2);
+          const endX = p.x + (leftSide ? w / 2 : -w / 2);
+          const c1 = startX + (endX - startX) * 0.45;
+          const c2 = startX + (endX - startX) * 0.55;
+          lines.push(`<path d="M ${startX} ${pp.y} C ${c1} ${pp.y}, ${c2} ${p.y}, ${endX} ${p.y}" fill="none" stroke="${accent}" stroke-opacity="0.42" stroke-width="${depth === 1 ? 3 : 2.1}"/>`);
+        }
+        const fill = node.id === root.id ? '#181922' : depth === 1 ? accent : '#ffffff';
+        const stroke = node.id === root.id ? '#181922' : depth === 1 ? accent : 'transparent';
+        const textColor = node.id === root.id || depth === 1 ? '#ffffff' : '#273247';
+        if (depth <= 1) {
+          nodes.push(`<rect x="${p.x - w / 2}" y="${p.y - h / 2}" width="${w}" height="${h}" rx="${depth === 0 ? 30 : 13}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" filter="url(#pillShadow)"/>`);
+        } else {
+          const underlineY = p.y + h / 2 + 4;
+          const lineStart = p.x - w / 2;
+          const lineEnd = p.x + w / 2;
+          nodes.push(`<path d="M ${lineStart} ${underlineY} L ${lineEnd} ${underlineY}" stroke="${accent}" stroke-opacity="0.86" stroke-width="2.2" stroke-linecap="round"/>`);
+        }
+        const fontSize = node.id === root.id ? 22 : depth === 1 ? 16 : 14;
+        const lineHeight = node.id === root.id ? 27 : depth === 1 ? 21 : 19;
+        const firstY = p.y - ((metrics.lines.length - 1) * lineHeight) / 2 + fontSize * 0.35;
+        const tspans = metrics.lines.map((line, index) => `<tspan x="${p.x}" y="${firstY + index * lineHeight}">${escapeXml(line)}</tspan>`).join('');
+        nodes.push(`<text text-anchor="middle" font-size="${fontSize}" font-family="Inter, Arial, sans-serif" font-weight="${node.id === root.id ? 760 : depth === 1 ? 720 : 610}" fill="${textColor}">${tspans}</text>`);
+        (node.children || []).forEach(child => draw(child, node, depth + 1, accent));
+      }
+      draw(root, null, 0);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><filter id="pillShadow" x="-20%" y="-40%" width="140%" height="190%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.14"/></filter></defs><rect width="100%" height="100%" fill="#fbfcff"/>${lines.join('')}${nodes.join('')}</svg>`;
+    }
+
+    window.exportMindmapSvg = createExportSvg;
+
+    function enableFallbackPanZoom(fallback) {
+      const viewport = fallback.querySelector('.fallback-viewport');
+      const svg = viewport.querySelector('svg');
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function applyTransform() {
+        svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      }
+
+      function fit() {
+        const rect = viewport.getBoundingClientRect();
+        const width = Number(svg.getAttribute('width')) || 1400;
+        const height = Number(svg.getAttribute('height')) || 900;
+        scale = Math.min(rect.width / width, rect.height / height) * 0.94;
+        scale = Math.max(0.18, Math.min(1.25, scale));
+        tx = (rect.width - width * scale) / 2;
+        ty = (rect.height - height * scale) / 2;
+        applyTransform();
+      }
+
+      function zoomAt(clientX, clientY, delta) {
+        const rect = viewport.getBoundingClientRect();
+        const nextScale = Math.max(0.18, Math.min(3, scale * delta));
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        tx = x - ((x - tx) / scale) * nextScale;
+        ty = y - ((y - ty) / scale) * nextScale;
+        scale = nextScale;
+        applyTransform();
+      }
+
+      viewport.addEventListener('wheel', event => {
+        event.preventDefault();
+        zoomAt(event.clientX, event.clientY, event.deltaY < 0 ? 1.12 : 0.88);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', event => {
+        dragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        viewport.classList.add('dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', event => {
+        if (!dragging) return;
+        tx += event.clientX - lastX;
+        ty += event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        applyTransform();
+      });
+
+      function stopDrag(event) {
+        dragging = false;
+        viewport.classList.remove('dragging');
+        if (event?.pointerId) viewport.releasePointerCapture(event.pointerId);
+      }
+
+      viewport.addEventListener('pointerup', stopDrag);
+      viewport.addEventListener('pointercancel', stopDrag);
+      fallback.querySelector('[data-zoom="in"]').addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.16));
+      fallback.querySelector('[data-zoom="out"]').addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 0.86));
+      fallback.querySelector('[data-zoom="fit"]').addEventListener('click', fit);
+      window.addEventListener('resize', fit);
+      fit();
+    }
+
+    function showFallback() {
+      document.getElementById('map').style.display = 'none';
+      const fallback = document.getElementById('fallback');
+      fallback.style.display = 'block';
+      fallback.innerHTML = `
+        <div class="fallback-viewport">${createExportSvg()}</div>
+        <div class="fallback-toolbar" aria-label="思维导图缩放控制">
+          <button type="button" data-zoom="out" title="缩小">−</button>
+          <button type="button" data-zoom="fit" title="适应屏幕">⤢</button>
+          <button type="button" data-zoom="in" title="放大">+</button>
+        </div>
+      `;
+      enableFallbackPanZoom(fallback);
+    }
+
+    function applyDirections(node) {
+      (node.children || []).forEach(child => {
+        if (window.MindElixir) {
+          if (child.side === 'left') child.direction = MindElixir.LEFT;
+          else child.direction = MindElixir.RIGHT;
+        }
+        applyDirections(child);
+      });
+    }
+
+    function initMindElixir() {
+      if (!window.MindElixir) {
+        showFallback();
+        return;
+      }
+      applyDirections(mindData.nodeData);
+      const mind = new MindElixir({
+        el: '#map',
+        direction: MindElixir.SIDE,
+        draggable: true,
+        contextMenu: true,
+        toolBar: true,
+        nodeMenu: true,
+        keypress: true,
+        locale: 'zh_CN',
+      });
+      mind.init(mindData);
+      window.mind = mind;
+      window.document.title = documentTitle;
+      setTimeout(() => {
+        if (typeof mind.toCenter === 'function') mind.toCenter();
+        if (typeof mind.scale === 'function') mind.scale(0.92);
+      }, 80);
+      window.addEventListener('resize', () => {
+        if (typeof mind.toCenter === 'function') setTimeout(() => mind.toCenter(), 80);
+      });
+    }
+
+    window.addEventListener('load', () => {
+      try {
+        initMindElixir();
+      } catch (error) {
+        console.error(error);
+        showFallback();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -561,5 +561,29 @@
         "source_type": "document",
         "status": "processed",
         "timestamp": 1778657259.8026733
+    },
+    "9b9d5d19-b61d-40d1-a780-9e6333c7178e": {
+        "uid": "9b9d5d19-b61d-40d1-a780-9e6333c7178e",
+        "original_filename": "12026.pdf",
+        "filepath": "uploads/9b9d5d19-b61d-40d1-a780-9e6333c7178e_12026.pdf",
+        "source_type": "document",
+        "status": "processed",
+        "timestamp": 1778681181.3412244
+    },
+    "51bd8070-6a0c-46a1-bbb9-8b7de31f0bf9": {
+        "uid": "51bd8070-6a0c-46a1-bbb9-8b7de31f0bf9",
+        "original_filename": "u42056877913635546701fm253app138fJPEG.jpg",
+        "filepath": "uploads/51bd8070-6a0c-46a1-bbb9-8b7de31f0bf9_u42056877913635546701fm253app138fJPEG.jpg",
+        "source_type": "image",
+        "status": "processed",
+        "timestamp": 1778739864.047418
+    },
+    "42af15c1-44e6-4935-8125-4f6f60d61420": {
+        "uid": "42af15c1-44e6-4935-8125-4f6f60d61420",
+        "original_filename": "手动输入文本",
+        "filepath": "",
+        "source_type": "manual",
+        "status": "processed",
+        "timestamp": 1778739946.2266319
     }
 }
